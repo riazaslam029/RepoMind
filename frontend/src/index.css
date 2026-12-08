@@ -1,0 +1,74 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background-color: #070b12;
+  color: #e2e8f0;
+  font-family: 'Inter', 'Archivo', system-ui, -apple-system, sans-serif;
+}
+
+/* Custom sleek scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0b101b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1f2a44;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
+/* Interactive hero dot grid (preserved & adapted from original HTML) */
+.ripple-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background-color: rgba(148, 163, 184, 0.22);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.35s ease;
+}
+
+.ripple-cell:hover .ripple-dot {
+  transform: scale(2.1);
+  background-color: #38bdf8;
+}
+
+.ripple-dot.pulse {
+  transform: scale(2.2);
+  background-color: #8b5cf6;
+}
+
+/* Animated active dependency edge */
+@keyframes dashFlow {
+  from {
+    stroke-dashoffset: 28;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.flow-active {
+  animation: dashFlow 0.95s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-active {
+    animation: none;
+  }
+  .ripple-dot {
+    transition: none;
+  }
+}
