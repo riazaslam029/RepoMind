@@ -486,7 +486,12 @@ export function LandingPage({
             <h1 className="mb-6 font-display text-5xl font-bold leading-[1.04] tracking-tight text-[#1F161B] sm:text-6xl lg:text-[64px]">
               <MaskedLine delay={40}>Your Codebase.</MaskedLine>
               <br />
-              <MaskedLine delay={170} className="text-[#DB2777]">Understood.</MaskedLine>
+              <MaskedLine
+                delay={170}
+                className="bg-gradient-to-r from-[#DB2777] via-[#9333EA] to-[#7C3AED] bg-clip-text text-transparent"
+              >
+                Understood.
+              </MaskedLine>
             </h1>
 
             <p
