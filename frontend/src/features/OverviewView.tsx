@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   GitCommit,
   GitBranch,
@@ -25,7 +25,6 @@ import {
   CartesianGrid,
   Cell,
 } from 'recharts';
-import { MOTION, type AnimeInstance } from '../lib/motion.ts';
 import type { FileTreeNode, ModuleNode, RepositoryAnalysis } from '../../../shared/types.ts';
 import { AnimatedCounter, NoticeBanner } from '../components/ui.tsx';
 
@@ -46,14 +45,14 @@ function FileTreeItem({
         type="button"
         onClick={() => onOpenFile(node.path)}
         style={{ paddingLeft: `${depth * 14 + 10}px` }}
-        className="flex w-full items-center justify-between rounded-lg py-1 pr-3 text-left font-mono-code text-xs text-[#6B5460] hover:bg-[#FCE4EC] hover:text-[#DB2777]"
+        className="flex w-full items-center justify-between rounded-lg py-1 pr-3 text-left font-mono-code text-xs text-[#141110]/70 transition-colors hover:bg-[#ffd46e]/40 hover:text-[#141110]"
       >
         <span className="flex items-center gap-2 truncate">
-          <FileText className="h-3.5 w-3.5 shrink-0 text-[#6B5460]" />
+          <FileText className="h-3.5 w-3.5 shrink-0 text-[#141110]/45" />
           <span className="truncate">{node.name}</span>
         </span>
         {node.language && node.language !== 'Other' && (
-          <span className="ml-2 shrink-0 text-[10px] text-[#7C3AED]">{node.language}</span>
+          <span className="ml-2 shrink-0 text-[10px] font-semibold text-[#ef4a23]">{node.language}</span>
         )}
       </button>
     );
@@ -65,17 +64,17 @@ function FileTreeItem({
         type="button"
         onClick={() => setOpen(o => !o)}
         style={{ paddingLeft: `${depth * 14 + 6}px` }}
-        className="flex w-full items-center gap-1.5 rounded-lg py-1 pr-3 text-left font-mono-code text-xs font-medium text-[#1F161B] hover:bg-[#FDF0F4]"
+        className="flex w-full items-center gap-1.5 rounded-lg py-1 pr-3 text-left font-mono-code text-xs font-medium text-[#141110] hover:bg-[#141110]/5"
       >
         {open ? (
-          <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#6B5460]" />
+          <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#141110]/55" />
         ) : (
-          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#6B5460]" />
+          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#141110]/55" />
         )}
         {open ? (
-          <FolderOpen className="h-3.5 w-3.5 shrink-0 text-[#DB2777]" />
+          <FolderOpen className="h-3.5 w-3.5 shrink-0 text-[#ef4a23]" />
         ) : (
-          <Folder className="h-3.5 w-3.5 shrink-0 text-[#DB2777]" />
+          <Folder className="h-3.5 w-3.5 shrink-0 text-[#ef4a23]" />
         )}
         <span className="truncate">{node.name}</span>
       </button>
@@ -125,13 +124,13 @@ function LayeredArchitecturePreview({
       {layers.map(([layerIdx, mods], colIdx) => (
         <div
           key={layerIdx}
-          className="flex flex-col gap-2 rounded-xl border border-[#BE185D]/12 bg-[#FFF7F9] p-3"
+          className="flex flex-col gap-2 rounded-xl border border-[#141110]/12 bg-[#faf3e4]/70 p-3"
         >
-          <div className="flex items-center justify-between border-b border-[#BE185D]/10 pb-1.5">
-            <span className="font-mono-code text-[10px] font-semibold uppercase tracking-wider text-[#DB2777]">
+          <div className="flex items-center justify-between border-b border-[#141110]/12 pb-1.5">
+            <span className="font-mono-code text-[10px] font-semibold uppercase tracking-wider text-[#ef4a23]">
               L{layerIdx} · {layerNames[colIdx] || `Layer ${layerIdx}`}
             </span>
-            <span className="font-mono-code text-[10px] text-[#6B5460]">{mods.length}</span>
+            <span className="font-mono-code text-[10px] text-[#141110]/55">{mods.length}</span>
           </div>
 
           {mods.slice(0, 4).map(m => {
@@ -147,16 +146,16 @@ function LayeredArchitecturePreview({
                 style={{ opacity: isDimmed ? 0.35 : 1 }}
                 className={`w-full rounded-lg border p-2.5 text-left transition-all ${
                   isHighlighted
-                    ? 'border-[#DB2777] bg-[#FCE4EC] shadow-sm'
-                    : 'border-[#BE185D]/15 bg-[#FFFFFF] hover:border-[#DB2777]/45'
+                    ? 'border-[#141110] bg-[#ffd46e] shadow-sm'
+                    : 'border-[#141110]/15 bg-[#ffffff] hover:border-[#141110]/45'
                 }`}
               >
-                <div className="truncate font-mono-code text-[11px] font-semibold text-[#1F161B]">
+                <div className="truncate font-mono-code text-[11px] font-semibold text-[#141110]">
                   {m.name}
                 </div>
-                <div className="mt-1 flex items-center justify-between font-mono-code text-[10px] text-[#6B5460]">
+                <div className="mt-1 flex items-center justify-between font-mono-code text-[10px] text-[#141110]/60">
                   <span>{m.fileCount} files</span>
-                  <span className="text-[#7C3AED]">{m.dependsOn.length} deps →</span>
+                  <span className="text-[#ef4a23]">{m.dependsOn.length} deps →</span>
                 </div>
               </button>
             );
@@ -170,8 +169,6 @@ function LayeredArchitecturePreview({
 export function OverviewView({
   repo,
   reducedMotion,
-  animeLib,
-  revealKey,
   onSelectCommit,
   onSelectModule,
   onOpenFile,
@@ -182,8 +179,6 @@ export function OverviewView({
 }: {
   repo: RepositoryAnalysis;
   reducedMotion: boolean;
-  animeLib: AnimeInstance | null;
-  revealKey: number;
   onSelectCommit: (hash: string) => void;
   onSelectModule: (moduleId: string) => void;
   onOpenFile: (filePath: string) => void;
@@ -192,64 +187,7 @@ export function OverviewView({
   onGoOnboarding: () => void;
   onGoAi: () => void;
 }) {
-  const overviewRef = useRef<HTMLDivElement>(null);
   const [expandedInsightIdx, setExpandedInsightIdx] = useState<number | null>(0);
-
-  useEffect(() => {
-    if (reducedMotion || !animeLib || !overviewRef.current) return;
-    const root = overviewRef.current;
-    const identity = root.querySelector('.ov-identity');
-    const kpis = root.querySelectorAll('.ov-kpi');
-    const panels = root.querySelectorAll('.ov-panel');
-    const insights = root.querySelectorAll('.ov-insight');
-
-    animeLib.remove([identity, kpis, panels, insights]);
-    const tl = animeLib.timeline({ autoplay: true });
-    tl.add({
-      targets: identity,
-      translateY: [12, 0],
-      opacity: [0, 1],
-      duration: MOTION.dur.ui,
-      easing: MOTION.ease.silk,
-    });
-    tl.add(
-      {
-        targets: kpis,
-        translateY: [14, 0],
-        opacity: [0, 1],
-        duration: MOTION.dur.ui,
-        delay: animeLib.stagger(45),
-        easing: MOTION.ease.snap,
-      },
-      '-=160'
-    );
-    tl.add(
-      {
-        targets: panels,
-        translateY: [16, 0],
-        opacity: [0, 1],
-        duration: MOTION.dur.panel,
-        delay: animeLib.stagger(80),
-        easing: MOTION.ease.silk,
-      },
-      '-=180'
-    );
-    tl.add(
-      {
-        targets: insights,
-        translateY: [10, 0],
-        opacity: [0, 1],
-        duration: MOTION.dur.ui,
-        delay: animeLib.stagger(55),
-        easing: MOTION.ease.snap,
-      },
-      '-=240'
-    );
-
-    return () => {
-      animeLib.remove([identity, kpis, panels, insights]);
-    };
-  }, [revealKey, repo.id, reducedMotion, animeLib]);
 
   const contributors = useMemo(() => {
     const counts = new Map<string, number>();
@@ -261,7 +199,14 @@ export function OverviewView({
   }, [repo.commits]);
 
   const groundedInsights = useMemo(() => {
-    const items: Array<{ title: string; detail: string; ref: string; category: string; severity: 'info' | 'low' | 'medium'; action?: () => void }> = [];
+    const items: Array<{
+      title: string;
+      detail: string;
+      ref: string;
+      category: string;
+      severity: 'info' | 'low' | 'medium';
+      action?: () => void;
+    }> = [];
     const zeroDep = repo.dependencies.modules.find(m => m.dependsOn.length === 0 && m.dependedBy.length > 0);
     if (zeroDep) {
       items.push({
@@ -301,7 +246,7 @@ export function OverviewView({
   }, [repo, onSelectModule, onGoCommits, onOpenFile]);
 
   return (
-    <div ref={overviewRef} className="space-y-6">
+    <div className="space-y-6">
       {repo.truncation.isTruncated && (
         <NoticeBanner
           tone="warning"
@@ -311,19 +256,19 @@ export function OverviewView({
       )}
 
       {/* Repository Identity Card */}
-      <div className="ov-identity rm-card flex flex-wrap items-center justify-between gap-4 rounded-2xl p-4">
+      <div className="k-card flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5">
         <div>
-          <div className="font-mono-code text-xs uppercase text-[#DB2777]">
+          <div className="font-k-eyebrow text-[11px] uppercase tracking-[0.2em] text-[#ef4a23]">
             Repository Intelligence Summary
           </div>
-          <h1 className="mt-0.5 font-display text-2xl font-bold text-[#1F161B]">{repo.name}</h1>
+          <h1 className="mt-1 font-k-display text-2xl font-bold text-[#141110] md:text-3xl">{repo.name}</h1>
         </div>
-        <div className="flex flex-wrap items-center gap-4 font-mono-code text-xs text-[#6B5460]">
-          <span>
-            Language: <strong className="text-[#1F161B]">{repo.primaryLanguage}</strong>
+        <div className="flex flex-wrap items-center gap-4 font-mono-code text-xs text-[#141110]/65">
+          <span className="rounded-full border border-[#141110]/15 bg-[#faf3e4] px-3 py-1">
+            Language: <strong className="text-[#141110]">{repo.primaryLanguage}</strong>
           </span>
-          <span>
-            Analyzed: <strong className="text-[#1F161B]">{new Date(repo.analyzedAt).toLocaleString()}</strong>
+          <span className="rounded-full border border-[#141110]/15 bg-[#faf3e4] px-3 py-1">
+            Analyzed: <strong className="text-[#141110]">{new Date(repo.analyzedAt).toLocaleString()}</strong>
           </span>
         </div>
       </div>
@@ -331,21 +276,26 @@ export function OverviewView({
       {/* 6 Animated KPI Counters */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
         {[
-          { label: 'Total Commits', value: repo.stats.totalCommits, icon: GitCommit, color: 'text-[#DB2777]' },
-          { label: 'Branches', value: repo.stats.totalBranches, icon: GitBranch, color: 'text-[#7C3AED]' },
-          { label: 'Contributors', value: repo.stats.totalContributors, icon: Users, color: 'text-[#059669]' },
-          { label: 'Files Analyzed', value: repo.stats.totalFiles, icon: FileCode, color: 'text-[#0284C7]' },
-          { label: 'Modules', value: repo.stats.totalModules, icon: Layers, color: 'text-[#D97706]' },
-          { label: 'Repo Size', value: `${repo.sizeMb.toFixed(1)} MB`, icon: HardDrive, color: 'text-[#E11D48]' },
+          { label: 'Total Commits', value: repo.stats.totalCommits, icon: GitCommit, bg: '#ffd46e' },
+          { label: 'Branches', value: repo.stats.totalBranches, icon: GitBranch, bg: '#8fc6e8' },
+          { label: 'Contributors', value: repo.stats.totalContributors, icon: Users, bg: '#b9c48a' },
+          { label: 'Files Analyzed', value: repo.stats.totalFiles, icon: FileCode, bg: '#f6a9c2' },
+          { label: 'Modules', value: repo.stats.totalModules, icon: Layers, bg: '#faf3e4' },
+          { label: 'Repo Size', value: `${repo.sizeMb.toFixed(1)} MB`, icon: HardDrive, bg: '#ffd46e' },
         ].map((kpi, i) => {
           const Icon = kpi.icon;
           return (
-            <div key={i} className="ov-kpi rm-card rounded-2xl p-4">
+            <div key={i} className="k-card rounded-2xl p-4">
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs text-[#6B5460]">{kpi.label}</span>
-                <Icon className={`h-4 w-4 ${kpi.color}`} />
+                <span className="font-mono-code text-[11px] text-[#141110]/65">{kpi.label}</span>
+                <span
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#141110]/15 text-[#141110]"
+                  style={{ backgroundColor: kpi.bg }}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                </span>
               </div>
-              <div className="font-display text-2xl font-bold text-[#1F161B]">
+              <div className="font-k-display text-2xl font-bold text-[#141110]">
                 <AnimatedCounter value={kpi.value} reducedMotion={reducedMotion} />
               </div>
             </div>
@@ -355,13 +305,13 @@ export function OverviewView({
 
       {/* Middle Row: Recent Activity + Layered Module Architecture */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="ov-panel rm-card rounded-2xl p-5 lg:col-span-6">
+        <div className="k-card rounded-2xl p-5 lg:col-span-6">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-display text-base font-semibold text-[#1F161B]">Recent Activity</h2>
+            <h2 className="font-k-display text-lg text-[#141110]">Recent Activity</h2>
             <button
               type="button"
               onClick={onGoCommits}
-              className="flex items-center gap-1 text-xs font-semibold text-[#DB2777] hover:underline"
+              className="flex items-center gap-1 font-mono-code text-xs font-semibold text-[#ef4a23] hover:underline"
             >
               Open Commit Explorer <ArrowRight className="h-3.5 w-3.5" />
             </button>
@@ -372,15 +322,15 @@ export function OverviewView({
                 key={c.hash}
                 type="button"
                 onClick={() => onSelectCommit(c.hash)}
-                className="flex w-full items-start justify-between gap-3 rounded-xl border border-[#BE185D]/10 bg-[#FFF7F9] p-3 text-left transition-colors hover:bg-[#FCE4EC]/70"
+                className="flex w-full items-start justify-between gap-3 rounded-xl border border-[#141110]/12 bg-[#faf3e4]/70 p-3 text-left transition-colors hover:border-[#141110]/30 hover:bg-[#ffd46e]/35"
               >
                 <div className="min-w-0">
-                  <div className="truncate text-sm font-medium text-[#1F161B]">{c.subject}</div>
-                  <div className="mt-0.5 font-mono-code text-[11px] text-[#6B5460]">
+                  <div className="truncate text-sm font-semibold text-[#141110]">{c.subject}</div>
+                  <div className="mt-0.5 font-mono-code text-[11px] text-[#141110]/60">
                     {c.shortHash} · {c.authorName} · {c.date.slice(0, 10)}
                   </div>
                 </div>
-                <span className="shrink-0 rounded-full border border-[#BE185D]/15 bg-[#FFFFFF] px-2 py-0.5 font-mono-code text-[10px] text-[#DB2777]">
+                <span className="shrink-0 rounded-full border border-[#141110]/20 bg-[#ffffff] px-2.5 py-0.5 font-mono-code text-[10px] font-semibold text-[#ef4a23]">
                   {c.primaryBranch}
                 </span>
               </button>
@@ -388,47 +338,42 @@ export function OverviewView({
           </div>
         </div>
 
-        <div className="ov-panel rm-card flex flex-col rounded-2xl p-5 lg:col-span-6">
+        <div className="k-card flex flex-col rounded-2xl p-5 lg:col-span-6">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-display text-base font-semibold text-[#1F161B]">
-              Layered Module Architecture
-            </h2>
+            <h2 className="font-k-display text-lg text-[#141110]">Layered Module Architecture</h2>
             <button
               type="button"
               onClick={onGoDeps}
-              className="flex items-center gap-1 text-xs font-semibold text-[#0284C7] hover:underline"
+              className="flex items-center gap-1 font-mono-code text-xs font-semibold text-[#141110] hover:text-[#ef4a23] hover:underline"
             >
               Full Dependency Map <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
-          <LayeredArchitecturePreview
-            modules={repo.dependencies.modules}
-            onSelectModule={onSelectModule}
-          />
+          <LayeredArchitecturePreview modules={repo.dependencies.modules} onSelectModule={onSelectModule} />
         </div>
       </div>
 
       {/* Bottom Row: Contribution Overview + Expandable Insights + File Tree */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="ov-panel rm-card rounded-2xl p-5 lg:col-span-4">
-          <h2 className="mb-4 font-display text-base font-semibold text-[#1F161B]">Contribution Overview</h2>
+        <div className="k-card rounded-2xl p-5 lg:col-span-4">
+          <h2 className="mb-4 font-k-display text-lg text-[#141110]">Contribution Overview</h2>
           <div className="h-52">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={contributors} margin={{ top: 6, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(190,24,93,0.1)" />
-                <XAxis dataKey="name" tick={{ fill: '#6B5460', fontSize: 11 }} />
-                <YAxis tick={{ fill: '#6B5460', fontSize: 11 }} allowDecimals={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(20,17,16,0.1)" />
+                <XAxis dataKey="name" tick={{ fill: '#141110', fontSize: 11 }} />
+                <YAxis tick={{ fill: '#141110', fontSize: 11 }} allowDecimals={false} />
                 <RechartsTooltip
                   contentStyle={{
-                    backgroundColor: '#FFFFFF',
-                    border: '1px solid rgba(190,24,93,0.2)',
+                    backgroundColor: '#faf3e4',
+                    border: '1px solid #141110',
                     borderRadius: '10px',
                     fontSize: '12px',
                   }}
                 />
                 <Bar dataKey="commits" radius={[8, 8, 0, 0]}>
                   {contributors.map((_, idx) => (
-                    <Cell key={idx} fill={['#DB2777', '#7C3AED', '#0284C7'][idx % 3]} />
+                    <Cell key={idx} fill={['#ef4a23', '#ffd46e', '#8fc6e8', '#b9c48a'][idx % 4]} />
                   ))}
                 </Bar>
               </BarChart>
@@ -436,12 +381,12 @@ export function OverviewView({
           </div>
         </div>
 
-        <div className="ov-panel rm-card rounded-2xl p-5 lg:col-span-4">
+        <div className="k-card rounded-2xl p-5 lg:col-span-4">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="flex items-center gap-2 font-display text-base font-semibold text-[#1F161B]">
-              <Sparkles className="h-4 w-4 text-[#DB2777]" /> Repository Insights
+            <h2 className="flex items-center gap-2 font-k-display text-lg text-[#141110]">
+              <Sparkles className="h-4 w-4 text-[#ef4a23]" /> Repository Insights
             </h2>
-            <span className="font-mono-code text-[11px] text-[#6B5460]">Click to expand</span>
+            <span className="font-mono-code text-[11px] text-[#141110]/55">Click to expand</span>
           </div>
 
           <div className="mb-4 space-y-2.5">
@@ -450,7 +395,7 @@ export function OverviewView({
               return (
                 <div
                   key={i}
-                  className="ov-insight overflow-hidden rounded-xl border border-[#BE185D]/14 bg-[#FDF0F4] transition-colors hover:border-[#DB2777]/35"
+                  className="overflow-hidden rounded-xl border border-[#141110]/14 bg-[#faf3e4]/80 transition-colors hover:border-[#141110]/35"
                 >
                   <button
                     type="button"
@@ -461,20 +406,20 @@ export function OverviewView({
                       <span
                         className={`shrink-0 rounded-md border px-2 py-0.5 font-mono-code text-[10px] font-semibold ${
                           ins.severity === 'medium'
-                            ? 'border-[#D97706]/30 bg-[#FFFBEB] text-[#D97706]'
+                            ? 'border-[#141110]/20 bg-[#ffd46e] text-[#141110]'
                             : ins.severity === 'low'
-                              ? 'border-[#059669]/30 bg-[#ECFDF5] text-[#059669]'
-                              : 'border-[#0284C7]/25 bg-[#E0F2FE] text-[#0284C7]'
+                              ? 'border-[#141110]/20 bg-[#b9c48a] text-[#141110]'
+                              : 'border-[#141110]/20 bg-[#8fc6e8] text-[#141110]'
                         }`}
                       >
                         {ins.category}
                       </span>
-                      <span className="truncate text-sm font-semibold text-[#1F161B]">{ins.title}</span>
+                      <span className="truncate text-sm font-semibold text-[#141110]">{ins.title}</span>
                     </div>
                     {isExpanded ? (
-                      <ChevronUp className="h-4 w-4 shrink-0 text-[#6B5460]" />
+                      <ChevronUp className="h-4 w-4 shrink-0 text-[#141110]/60" />
                     ) : (
-                      <ChevronDown className="h-4 w-4 shrink-0 text-[#6B5460]" />
+                      <ChevronDown className="h-4 w-4 shrink-0 text-[#141110]/60" />
                     )}
                   </button>
                   <div
@@ -482,13 +427,13 @@ export function OverviewView({
                     style={{ gridTemplateRows: isExpanded ? '1fr' : '0fr', opacity: isExpanded ? 1 : 0 }}
                   >
                     <div className="overflow-hidden">
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#BE185D]/10 px-3.5 pb-3.5 pt-2 text-xs leading-relaxed text-[#6B5460]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#141110]/10 px-3.5 pb-3.5 pt-2 text-xs leading-relaxed text-[#141110]/75">
                         <span>{ins.detail}</span>
                         {ins.action && (
                           <button
                             type="button"
                             onClick={ins.action}
-                            className="rounded border border-[#BE185D]/15 bg-[#FFFFFF] px-2 py-0.5 font-mono-code text-[10px] text-[#DB2777] hover:bg-[#FCE4EC]"
+                            className="rounded border border-[#141110]/20 bg-[#ffffff] px-2 py-0.5 font-mono-code text-[10px] font-semibold text-[#ef4a23] hover:bg-[#ffd46e]"
                           >
                             ref: {ins.ref}
                           </button>
@@ -505,26 +450,26 @@ export function OverviewView({
             <button
               type="button"
               onClick={onGoOnboarding}
-              className="rounded-lg bg-[#DB2777] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#BE185D]"
+              className="rounded-full bg-[#141110] px-4 py-2 text-xs font-semibold text-[#faf3e4] transition-colors hover:bg-[#ef4a23]"
             >
               Start Onboarding →
             </button>
             <button
               type="button"
               onClick={onGoAi}
-              className="rounded-lg border border-[#BE185D]/20 bg-[#FFF7F9] px-3 py-1.5 text-xs font-semibold text-[#7C3AED] transition-colors hover:bg-[#FCE4EC]"
+              className="rounded-full border border-[#141110]/20 bg-[#faf3e4] px-4 py-2 text-xs font-semibold text-[#141110] transition-colors hover:bg-[#ffd46e]"
             >
               Ask RepoMind AI
             </button>
           </div>
         </div>
 
-        <div className="ov-panel rm-card rounded-2xl p-5 lg:col-span-4">
+        <div className="k-card rounded-2xl p-5 lg:col-span-4">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-display text-base font-semibold text-[#1F161B]">File Structure</h2>
-            <span className="font-mono-code text-[11px] text-[#6B5460]">{repo.stats.totalFiles} files</span>
+            <h2 className="font-k-display text-lg text-[#141110]">File Structure</h2>
+            <span className="font-mono-code text-[11px] text-[#141110]/60">{repo.stats.totalFiles} files</span>
           </div>
-          <div className="max-h-60 overflow-y-auto rounded-xl border border-[#BE185D]/10 bg-[#FFF7F9] p-2">
+          <div className="max-h-60 overflow-y-auto rounded-xl border border-[#141110]/12 bg-[#faf3e4]/70 p-2">
             {repo.fileTree.map(node => (
               <FileTreeItem key={node.path} node={node} onOpenFile={onOpenFile} />
             ))}

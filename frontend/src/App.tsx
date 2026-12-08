@@ -16,11 +16,10 @@ import {
   Command,
 } from 'lucide-react';
 import { api } from './lib/api.ts';
-import { MOTION, useAnimeLoader } from './lib/motion.ts';
 import { LandingPage } from './components/LandingPage.tsx';
 import { InspectionWorkspace } from './components/InspectionWorkspace.tsx';
 import { FileViewerModal } from './components/FileViewerModal.tsx';
-import { ModeBadge, RepoMindLogo } from './components/ui.tsx';
+import { ModeBadge } from './components/ui.tsx';
 import { OverviewView } from './features/OverviewView.tsx';
 import { CommitExplorerView } from './features/CommitExplorerView.tsx';
 import { DependencyMapView } from './features/DependencyMapView.tsx';
@@ -59,16 +58,13 @@ const NAV_ITEMS: Array<{ id: NavTab; label: string; icon: React.ComponentType<{ 
 ];
 
 export function App() {
-  const animeLib = useAnimeLoader();
   const [experience, setExperience] = useState<'landing' | 'workspace'>('landing');
-  const [heroStage, setHeroStage] = useState<'idle' | 'button' | 'transform'>('idle');
   const [isInspecting, setIsInspecting] = useState(false);
 
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [cachedRepos, setCachedRepos] = useState<RepositorySummaryItem[]>([]);
   const [repo, setRepo] = useState<RepositoryAnalysis | null>(null);
   const [activeView, setActiveView] = useState<NavTab>('overview');
-  const [revealKey, setRevealKey] = useState(0);
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
@@ -92,8 +88,6 @@ export function App() {
   const [prefillQuestion, setPrefillQuestion] = useState<string | null>(null);
   const [viewerFile, setViewerFile] = useState<{ path: string; line?: number } | null>(null);
 
-  const sidebarRef = useRef<HTMLElement>(null);
-  const headerRef = useRef<HTMLElement>(null);
   const navRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [indicatorStyle, setIndicatorStyle] = useState({ top: 8, height: 26 });
 
@@ -140,30 +134,6 @@ export function App() {
     }
   }, [activeView, experience, sidebarCollapsed]);
 
-  useEffect(() => {
-    if (experience !== 'workspace' || reducedMotion || !animeLib) return;
-    if (sidebarRef.current) {
-      animeLib.remove(sidebarRef.current);
-      animeLib({
-        targets: sidebarRef.current,
-        translateX: [-24, 0],
-        opacity: [0, 1],
-        duration: MOTION.dur.panel,
-        easing: MOTION.ease.silk,
-      });
-    }
-    if (headerRef.current) {
-      animeLib.remove(headerRef.current);
-      animeLib({
-        targets: headerRef.current,
-        translateY: [-14, 0],
-        opacity: [0, 1],
-        duration: MOTION.dur.panel,
-        easing: MOTION.ease.silk,
-      });
-    }
-  }, [experience, reducedMotion, animeLib]);
-
   const hydrateRepo = useCallback(
     (data: RepositoryAnalysis, targetView: NavTab = 'overview', targetModId?: string) => {
       setRepo(data);
@@ -173,7 +143,6 @@ export function App() {
       setIsInspecting(false);
       setExperience('workspace');
       setActiveView(targetView);
-      setRevealKey(k => k + 1);
       window.scrollTo({ top: 0, behavior: 'auto' });
       refreshMeta();
       notify(`Workspace ready: ${data.name}`);
@@ -192,7 +161,6 @@ export function App() {
       setImportError(null);
       setInputUrl(trimmed);
 
-      // Client quick check so invalid URL errors show inline on Landing immediately
       if (!/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+/.test(trimmed)) {
         setImportError({
           title: 'Invalid GitHub Repository URL',
@@ -201,15 +169,7 @@ export function App() {
         return;
       }
 
-      if (experience === 'landing' && !reducedMotion) {
-        setHeroStage('button');
-        await new Promise(r => setTimeout(r, 150));
-        setHeroStage('transform');
-        await new Promise(r => setTimeout(r, 340));
-      }
-
       setSwitchModalOpen(false);
-      setHeroStage('idle');
 
       try {
         const res = await api.analyzeRepository(trimmed, forceRefresh);
@@ -218,7 +178,6 @@ export function App() {
           return;
         }
 
-        // Switch into workspace InspectionWorkspace for live SSE progress
         setExperience('workspace');
         setIsInspecting(true);
         setActiveJob(res.job);
@@ -271,7 +230,7 @@ export function App() {
         setActiveJob(null);
       }
     },
-    [experience, reducedMotion, hydrateRepo]
+    [hydrateRepo]
   );
 
   const handleSelectCached = useCallback(
@@ -371,18 +330,16 @@ export function App() {
           initialUrl={inputUrl}
           limits={health?.limits || { maxCommitsPerBranch: 100, maxBranches: 10, maxRepoSizeMb: 50 }}
           cachedRepos={cachedRepos}
-          heroStage={heroStage}
           error={importError}
           reducedMotion={reducedMotion}
           hasActiveRepo={!!repo}
-          animeLib={animeLib}
           onDismissError={() => setImportError(null)}
-          onAnalyze={(url, force, view, modId) => handleAnalyze(url, force, view || 'overview', modId)}
+          onAnalyze={(url, force, view) => handleAnalyze(url, force, (view as NavTab) || 'overview')}
           onSelectCached={handleSelectCached}
           onReturnToWorkspace={() => setExperience('workspace')}
         />
         {toast && (
-          <div className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#1F161B] px-4 py-2 font-mono-code text-xs text-white shadow-xl">
+          <div className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-full border border-[#ffd46e]/30 bg-[#141110] px-4 py-2 font-mono-code text-xs text-[#faf3e4] shadow-xl">
             {toast}
           </div>
         )}
@@ -392,44 +349,46 @@ export function App() {
 
   return (
     <div
-      className={`flex min-h-screen w-full overflow-x-hidden bg-[#FFF7F9] text-[#1F161B] ${
+      className={`flex min-h-screen w-full overflow-x-hidden bg-[#faf3e4] text-[#141110] ${
         reducedMotion ? 'reduced-motion' : ''
       }`}
     >
       {mobileDrawerOpen && (
         <div
-          className="fixed inset-0 z-40 bg-[#1F161B]/30 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-40 bg-[#141110]/45 backdrop-blur-xs lg:hidden"
           onClick={() => setMobileDrawerOpen(false)}
         />
       )}
 
-      {/* Collapsible Pale-Rose Left Sidebar with Sliding Indicator */}
+      {/* Dark Editorial Left Sidebar with Script Wordmark */}
       <aside
-        ref={sidebarRef}
-        className={`fixed left-0 top-0 z-50 flex h-screen shrink-0 flex-col border-r border-[#BE185D]/12 bg-[#FDF0F4] transition-all duration-300 lg:sticky ${
+        className={`fixed left-0 top-0 z-50 flex h-screen shrink-0 flex-col border-r border-[#faf3e4]/10 bg-[#141110] text-[#faf3e4] transition-all duration-300 lg:sticky ${
           sidebarCollapsed ? 'w-[72px]' : 'w-64'
         } ${mobileDrawerOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
       >
-        <div className="flex h-16 items-center justify-between border-b border-[#BE185D]/12 px-4">
+        <div className="flex h-16 items-center justify-between border-b border-[#faf3e4]/12 px-4">
           <button
             type="button"
             onClick={() => {
               setIsInspecting(false);
               setExperience('landing');
             }}
-            className="flex min-w-0 items-center gap-2.5"
+            className="flex min-w-0 items-center gap-2"
             title="Back to Landing Page"
           >
-            <RepoMindLogo size={28} />
-            {!sidebarCollapsed && (
-              <span className="truncate font-display text-base font-bold text-[#1F161B]">RepoMind</span>
+            {sidebarCollapsed ? (
+              <span className="font-k-script text-2xl text-[#ffd46e]">R</span>
+            ) : (
+              <span className="truncate font-k-script text-[26px] leading-none text-[#faf3e4]">
+                RepoMind
+              </span>
             )}
           </button>
 
           <button
             type="button"
             onClick={() => setSidebarCollapsed(c => !c)}
-            className="hidden rounded-lg p-1.5 text-[#6B5460] hover:bg-[#FCE4EC] hover:text-[#1F161B] lg:flex"
+            className="hidden rounded-lg p-1.5 text-[#faf3e4]/60 hover:bg-[#faf3e4]/10 hover:text-[#faf3e4] lg:flex"
             aria-label="Toggle sidebar"
           >
             {sidebarCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
@@ -437,7 +396,7 @@ export function App() {
           <button
             type="button"
             onClick={() => setMobileDrawerOpen(false)}
-            className="rounded-lg p-1.5 text-[#6B5460] lg:hidden"
+            className="rounded-lg p-1.5 text-[#faf3e4]/65 lg:hidden"
             aria-label="Close drawer"
           >
             <X className="h-4 w-4" />
@@ -447,7 +406,7 @@ export function App() {
         <nav className="relative flex-1 space-y-1 overflow-y-auto p-3" aria-label="Workspace navigation">
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute left-3 z-10 w-1 rounded-r-full bg-[#DB2777] transition-all duration-300 ease-out"
+            className="pointer-events-none absolute left-3 z-10 w-1 rounded-r-full bg-[#ef4a23] transition-all duration-300 ease-out"
             style={{ top: indicatorStyle.top, height: indicatorStyle.height }}
           />
           {NAV_ITEMS.map(item => {
@@ -468,11 +427,11 @@ export function App() {
                 title={sidebarCollapsed ? item.label : undefined}
                 className={`relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all ${
                   active
-                    ? 'bg-[#FCE4EC] font-semibold text-[#DB2777]'
-                    : 'text-[#6B5460] hover:bg-[#FFFFFF]/70 hover:text-[#1F161B]'
+                    ? 'bg-[#ffd46e] font-semibold text-[#141110]'
+                    : 'text-[#faf3e4]/70 hover:bg-[#faf3e4]/10 hover:text-[#faf3e4]'
                 }`}
               >
-                <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#DB2777]' : ''}`} />
+                <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#ef4a23]' : ''}`} />
                 {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
               </button>
             );
@@ -480,10 +439,10 @@ export function App() {
         </nav>
 
         {!sidebarCollapsed && repo && (
-          <div className="border-t border-[#BE185D]/12 p-3">
-            <div className="rounded-xl border border-[#BE185D]/12 bg-[#FFFFFF] p-3 text-xs">
-              <div className="truncate font-mono-code font-semibold text-[#1F161B]">{repo.repoName}</div>
-              <div className="truncate text-[11px] text-[#6B5460]">
+          <div className="border-t border-[#faf3e4]/12 p-3">
+            <div className="rounded-xl border border-[#faf3e4]/15 bg-[#faf3e4]/8 p-3 text-xs">
+              <div className="truncate font-mono-code font-semibold text-[#ffd46e]">{repo.repoName}</div>
+              <div className="truncate text-[11px] text-[#faf3e4]/65">
                 {repo.owner} · {repo.defaultBranch}
               </div>
             </div>
@@ -493,30 +452,27 @@ export function App() {
 
       {/* Main Workspace Column */}
       <div className="flex min-w-0 w-full flex-1 flex-col overflow-x-hidden">
-        <header
-          ref={headerRef}
-          className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[#BE185D]/12 bg-[#FFFFFF]/90 px-4 backdrop-blur-md sm:px-6"
-        >
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[#141110]/12 bg-[#faf3e4]/92 px-4 backdrop-blur-md sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileDrawerOpen(true)}
-              className="rounded-lg bg-[#FDF0F4] p-2 text-[#1F161B] lg:hidden"
+              className="rounded-lg border border-[#141110]/15 bg-[#ffffff] p-2 text-[#141110] lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-4 w-4" />
             </button>
             {repo ? (
               <div className="flex min-w-0 items-center gap-2">
-                <span className="truncate font-mono-code text-sm font-semibold text-[#1F161B]">
+                <span className="truncate font-mono-code text-sm font-semibold text-[#141110]">
                   {repo.name}
                 </span>
-                <span className="hidden items-center gap-1 rounded-full bg-[#FCE4EC] px-2 py-0.5 font-mono-code text-[11px] text-[#DB2777] sm:inline-flex">
-                  <GitBranch className="h-3 w-3" /> {repo.defaultBranch}
+                <span className="hidden items-center gap-1 rounded-full border border-[#141110]/15 bg-[#ffd46e] px-2.5 py-0.5 font-mono-code text-[11px] font-semibold text-[#141110] sm:inline-flex">
+                  <GitBranch className="h-3 w-3 text-[#ef4a23]" /> {repo.defaultBranch}
                 </span>
               </div>
             ) : (
-              <span className="truncate font-mono-code text-sm font-semibold text-[#1F161B]">
+              <span className="truncate font-mono-code text-sm font-semibold text-[#141110]">
                 {inputUrl.replace('https://github.com/', '')}
               </span>
             )}
@@ -530,11 +486,11 @@ export function App() {
                 setCommandQuery('');
                 setCommandIndex(0);
               }}
-              className="hidden items-center gap-2 rounded-lg border border-[#BE185D]/15 bg-[#FFF7F9] px-3 py-1.5 text-xs text-[#6B5460] transition-colors hover:bg-[#FCE4EC] md:inline-flex"
+              className="hidden items-center gap-2 rounded-full border border-[#141110]/15 bg-[#ffffff] px-3 py-1.5 text-xs text-[#141110]/70 transition-colors hover:bg-[#ffd46e]/40 md:inline-flex"
             >
-              <Search className="h-3.5 w-3.5 text-[#DB2777]" />
+              <Search className="h-3.5 w-3.5 text-[#ef4a23]" />
               <span>Quick Jump...</span>
-              <kbd className="rounded border border-[#BE185D]/15 bg-[#FFFFFF] px-1.5 py-0.5 font-mono-code text-[10px] text-[#1F161B]">
+              <kbd className="rounded border border-[#141110]/15 bg-[#faf3e4] px-1.5 py-0.5 font-mono-code text-[10px] text-[#141110]">
                 ⌘K
               </kbd>
             </button>
@@ -551,7 +507,7 @@ export function App() {
                 setImportError(null);
                 setSwitchModalOpen(true);
               }}
-              className="rounded-lg bg-[#DB2777] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#BE185D]"
+              className="rounded-full bg-[#141110] px-4 py-1.5 text-xs font-semibold text-[#faf3e4] transition-colors hover:bg-[#ef4a23]"
             >
               Switch Repo
             </button>
@@ -577,8 +533,6 @@ export function App() {
                 <OverviewView
                   repo={repo}
                   reducedMotion={reducedMotion}
-                  animeLib={animeLib}
-                  revealKey={revealKey}
                   onSelectCommit={hash => {
                     setSelectedCommitHash(hash);
                     setActiveView('commits');
@@ -697,16 +651,16 @@ export function App() {
       {/* Switch Repository Modal */}
       {switchModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F161B]/35 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#141110]/55 p-4 backdrop-blur-sm"
           onClick={() => setSwitchModalOpen(false)}
         >
           <div
-            className="anim-modal-pop w-full max-w-lg space-y-4 rounded-2xl border border-[#BE185D]/20 bg-[#FFFFFF] p-6 shadow-2xl"
+            className="anim-modal-pop w-full max-w-lg space-y-4 rounded-2xl border border-[#141110]/20 bg-[#faf3e4] p-6 shadow-2xl"
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-lg font-bold text-[#1F161B]">Switch GitHub Repository</h3>
-              <button type="button" onClick={() => setSwitchModalOpen(false)} className="text-[#6B5460]">
+              <h3 className="font-k-display text-xl text-[#141110]">Switch GitHub Repository</h3>
+              <button type="button" onClick={() => setSwitchModalOpen(false)} className="text-[#141110]/65 hover:text-[#141110]">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -722,7 +676,7 @@ export function App() {
                 value={inputUrl}
                 onChange={e => setInputUrl(e.target.value)}
                 placeholder="https://github.com/owner/repository"
-                className="w-full rounded-xl border border-[#BE185D]/20 bg-[#FFF7F9] px-3.5 py-2.5 font-mono-code text-xs outline-none focus:border-[#DB2777]"
+                className="w-full rounded-xl border border-[#141110]/20 bg-[#ffffff] px-3.5 py-2.5 font-mono-code text-xs text-[#141110] outline-none focus:border-[#ef4a23]"
               />
               <div className="flex flex-wrap gap-2">
                 {[
@@ -733,7 +687,7 @@ export function App() {
                     key={sr.url}
                     type="button"
                     onClick={() => setInputUrl(sr.url)}
-                    className="rounded-full border border-[#BE185D]/15 bg-[#FDF0F4] px-2.5 py-1 font-mono-code text-[11px] text-[#DB2777]"
+                    className="rounded-full border border-[#141110]/20 bg-[#ffd46e] px-3 py-1 font-mono-code text-[11px] font-semibold text-[#141110]"
                   >
                     {sr.label}
                   </button>
@@ -741,7 +695,7 @@ export function App() {
               </div>
               <button
                 type="submit"
-                className="w-full rounded-xl bg-[#DB2777] py-2.5 text-sm font-semibold text-white hover:bg-[#BE185D]"
+                className="w-full rounded-full bg-[#141110] py-2.5 text-sm font-semibold text-[#faf3e4] transition-colors hover:bg-[#ef4a23]"
               >
                 Inspect Repository
               </button>
@@ -753,15 +707,15 @@ export function App() {
       {/* Animated Command Palette (Cmd+K / Ctrl+K) */}
       {commandOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center bg-[#1F161B]/35 p-4 pt-20 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-[#141110]/55 p-4 pt-20 backdrop-blur-sm"
           onClick={() => setCommandOpen(false)}
         >
           <div
-            className="anim-modal-pop w-full max-w-xl overflow-hidden rounded-2xl border border-[#DB2777]/25 bg-[#FFFFFF] shadow-2xl"
+            className="anim-modal-pop w-full max-w-xl overflow-hidden rounded-2xl border border-[#141110]/25 bg-[#faf3e4] shadow-2xl"
             onClick={e => e.stopPropagation()}
           >
-            <div className="flex items-center gap-2.5 border-b border-[#BE185D]/12 bg-[#FDF0F4]/60 px-4 py-3.5">
-              <Command className="h-4 w-4 text-[#DB2777]" />
+            <div className="flex items-center gap-2.5 border-b border-[#141110]/12 bg-[#ffffff] px-4 py-3.5">
+              <Command className="h-4 w-4 text-[#ef4a23]" />
               <input
                 type="text"
                 autoFocus
@@ -784,16 +738,16 @@ export function App() {
                   }
                 }}
                 placeholder="Jump to view, module, commit, or action..."
-                className="flex-1 bg-transparent text-sm text-[#1F161B] placeholder-[#6B5460]/70 outline-none"
+                className="flex-1 bg-transparent text-sm text-[#141110] placeholder-[#141110]/55 outline-none"
               />
-              <kbd className="rounded border border-[#BE185D]/15 bg-[#FFFFFF] px-1.5 py-0.5 font-mono-code text-[10px] text-[#6B5460]">
+              <kbd className="rounded border border-[#141110]/15 bg-[#faf3e4] px-1.5 py-0.5 font-mono-code text-[10px] text-[#141110]/70">
                 ESC
               </kbd>
             </div>
 
             <div className="max-h-80 space-y-1 overflow-y-auto p-2">
               {commandItems.length === 0 ? (
-                <div className="py-8 text-center text-xs text-[#6B5460]">
+                <div className="py-8 text-center text-xs text-[#141110]/60">
                   No matching views, modules, or commits.
                 </div>
               ) : (
@@ -808,17 +762,17 @@ export function App() {
                     }}
                     className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
                       idx === commandIndex
-                        ? 'bg-[#FCE4EC] text-[#DB2777]'
-                        : 'text-[#1F161B] hover:bg-[#FFF7F9]'
+                        ? 'bg-[#ffd46e] text-[#141110]'
+                        : 'text-[#141110] hover:bg-[#ffffff]/80'
                     }`}
                   >
                     <div className="min-w-0">
-                      <span className="mr-2 font-mono-code text-[10px] uppercase tracking-wider text-[#6B5460]">
+                      <span className="mr-2 font-mono-code text-[10px] uppercase tracking-wider text-[#ef4a23]">
                         {item.group}
                       </span>
-                      <span className="truncate text-xs font-medium">{item.label}</span>
+                      <span className="truncate text-xs font-semibold">{item.label}</span>
                     </div>
-                    <span className="shrink-0 font-mono-code text-[11px] text-[#6B5460]">{item.hint}</span>
+                    <span className="shrink-0 font-mono-code text-[11px] text-[#141110]/60">{item.hint}</span>
                   </button>
                 ))
               )}
@@ -835,7 +789,7 @@ export function App() {
       />
 
       {toast && (
-        <div className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#1F161B] px-4 py-2 font-mono-code text-xs text-white shadow-xl">
+        <div className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-full border border-[#ffd46e]/30 bg-[#141110] px-4 py-2 font-mono-code text-xs text-[#faf3e4] shadow-xl">
           {toast}
         </div>
       )}

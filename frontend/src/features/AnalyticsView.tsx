@@ -45,11 +45,13 @@ export function AnalyticsView({
   const maxChurn = Math.max(1, ...(report?.frequentFiles.map(f => f.changes) || [1]));
 
   return (
-    <div className="anim-fade-up space-y-6">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="font-mono-code text-xs font-semibold text-[#DB2777]">EVOLUTION ANALYTICS</div>
-          <h2 className="font-display text-2xl font-bold text-[#1F161B]">
+          <div className="font-k-eyebrow text-[11px] uppercase tracking-[0.2em] text-[#ef4a23]">
+            EVOLUTION ANALYTICS
+          </div>
+          <h2 className="font-k-display text-2xl font-bold text-[#141110] sm:text-3xl">
             Codebase Velocity, Hotspots &amp; Ownership
           </h2>
         </div>
@@ -60,20 +62,20 @@ export function AnalyticsView({
             value={dateFrom}
             onChange={e => setDateFrom(e.target.value)}
             aria-label="Filter start date"
-            className="rounded-xl border border-[#BE185D]/15 bg-[#FFFFFF] px-3 py-2 font-mono-code text-xs text-[#1F161B]"
+            className="rounded-xl border border-[#141110]/20 bg-[#ffffff] px-3 py-2 font-mono-code text-xs text-[#141110]"
           />
           <input
             type="date"
             value={dateTo}
             onChange={e => setDateTo(e.target.value)}
             aria-label="Filter end date"
-            className="rounded-xl border border-[#BE185D]/15 bg-[#FFFFFF] px-3 py-2 font-mono-code text-xs text-[#1F161B]"
+            className="rounded-xl border border-[#141110]/20 bg-[#ffffff] px-3 py-2 font-mono-code text-xs text-[#141110]"
           />
           <select
             value={authorFilter}
             onChange={e => setAuthorFilter(e.target.value)}
             aria-label="Filter contributor"
-            className="rounded-xl border border-[#BE185D]/15 bg-[#FFFFFF] px-3 py-2 font-mono-code text-xs text-[#1F161B]"
+            className="rounded-xl border border-[#141110]/20 bg-[#ffffff] px-3 py-2 font-mono-code text-xs text-[#141110]"
           >
             <option value="ALL">All Contributors</option>
             {report?.contributors.map(c => (
@@ -86,7 +88,7 @@ export function AnalyticsView({
             value={moduleId}
             onChange={e => setModuleId(e.target.value)}
             aria-label="Filter module"
-            className="rounded-xl border border-[#BE185D]/15 bg-[#FFFFFF] px-3 py-2 font-mono-code text-xs text-[#1F161B]"
+            className="rounded-xl border border-[#141110]/20 bg-[#ffffff] px-3 py-2 font-mono-code text-xs text-[#141110]"
           >
             <option value="ALL">All Modules</option>
             {repo.dependencies.modules.map(m => (
@@ -112,10 +114,10 @@ export function AnalyticsView({
       ) : (
         <>
           <div className="grid gap-6 lg:grid-cols-12">
-            <div className="rm-card rounded-2xl p-5 lg:col-span-7">
+            <div className="k-card rounded-2xl p-5 lg:col-span-7">
               <div className="mb-4 flex items-center justify-between">
-                <h3 className="font-display text-sm font-semibold text-[#1F161B]">Commit Activity Over Time</h3>
-                <span className="font-mono-code text-xs text-[#6B5460]">
+                <h3 className="font-k-display text-lg text-[#141110]">Commit Activity Over Time</h3>
+                <span className="font-mono-code text-xs text-[#141110]/65">
                   {report.totalCommits} commits · +{report.totalAdditions} / -{report.totalDeletions}
                 </span>
               </div>
@@ -123,42 +125,42 @@ export function AnalyticsView({
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={report.activityOverTime}>
                     <defs>
-                      <linearGradient id="roseActGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#DB2777" stopOpacity={0.35} />
-                        <stop offset="95%" stopColor="#DB2777" stopOpacity={0.02} />
+                      <linearGradient id="kolibrieActGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#ef4a23" stopOpacity={0.35} />
+                        <stop offset="95%" stopColor="#ef4a23" stopOpacity={0.03} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(190,24,93,0.1)" />
-                    <XAxis dataKey="period" stroke="#6B5460" fontSize={11} />
-                    <YAxis stroke="#6B5460" fontSize={11} allowDecimals={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(20,17,16,0.1)" />
+                    <XAxis dataKey="period" stroke="#5c534a" fontSize={11} />
+                    <YAxis stroke="#5c534a" fontSize={11} allowDecimals={false} />
                     <RechartsTooltip
                       contentStyle={{
-                        background: '#FFFFFF',
-                        border: '1px solid rgba(190,24,93,0.2)',
+                        background: '#faf3e4',
+                        border: '1px solid #141110',
                         borderRadius: 10,
                         fontSize: 12,
-                        color: '#1F161B',
+                        color: '#141110',
                       }}
                     />
                     <Area
                       type="monotone"
                       dataKey="commits"
-                      stroke="#DB2777"
+                      stroke="#ef4a23"
                       strokeWidth={2.5}
-                      fill="url(#roseActGrad)"
+                      fill="url(#kolibrieActGrad)"
                     />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
             </div>
 
-            <div className="rm-card rounded-2xl p-5 lg:col-span-5">
-              <h3 className="mb-4 font-display text-sm font-semibold text-[#1F161B]">
+            <div className="k-card rounded-2xl p-5 lg:col-span-5">
+              <h3 className="mb-4 font-k-display text-lg text-[#141110]">
                 Most Frequently Modified Files
               </h3>
               <div className="space-y-3">
                 {report.frequentFiles.length === 0 ? (
-                  <p className="text-xs text-[#6B5460]">No file changes match current filters.</p>
+                  <p className="text-xs text-[#141110]/65">No file changes match current filters.</p>
                 ) : (
                   report.frequentFiles.slice(0, 7).map(h => (
                     <div key={h.path}>
@@ -166,15 +168,15 @@ export function AnalyticsView({
                         <button
                           type="button"
                           onClick={() => onOpenFile(h.path)}
-                          className="truncate text-left text-[#1F161B] hover:text-[#DB2777]"
+                          className="truncate text-left text-[#141110] hover:text-[#ef4a23]"
                         >
                           {h.path}
                         </button>
-                        <span className="ml-2 shrink-0 font-semibold text-[#D97706]">{h.changes} changes</span>
+                        <span className="ml-2 shrink-0 font-semibold text-[#ef4a23]">{h.changes} changes</span>
                       </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-[#FDF0F4]">
+                      <div className="h-2 overflow-hidden rounded-full bg-[#faf3e4]">
                         <div
-                          className="h-full bg-gradient-to-r from-[#D97706] to-[#DB2777]"
+                          className="h-full bg-gradient-to-r from-[#ffd46e] to-[#ef4a23]"
                           style={{ width: `${(h.changes / maxChurn) * 100}%` }}
                         />
                       </div>
@@ -186,25 +188,25 @@ export function AnalyticsView({
           </div>
 
           <div className="grid gap-6 lg:grid-cols-12">
-            <div className="rm-card rounded-2xl p-5 lg:col-span-6">
-              <h3 className="mb-4 font-display text-sm font-semibold text-[#1F161B]">
+            <div className="k-card rounded-2xl p-5 lg:col-span-6">
+              <h3 className="mb-4 font-k-display text-lg text-[#141110]">
                 Files Frequently Changed Together
               </h3>
               <div className="space-y-2.5">
                 {report.cochanges.length === 0 ? (
-                  <p className="text-xs text-[#6B5460]">
+                  <p className="text-xs text-[#141110]/65">
                     Insufficient multi-file co-change frequency in the selected history window.
                   </p>
                 ) : (
                   report.cochanges.map((cc, i) => (
                     <div
                       key={i}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-[#BE185D]/12 bg-[#FFF7F9] p-3 font-mono-code text-xs"
+                      className="flex items-center justify-between gap-3 rounded-xl border border-[#141110]/12 bg-[#faf3e4]/80 p-3 font-mono-code text-xs"
                     >
-                      <span className="truncate text-[#1F161B]">
-                        {cc.fileA} <strong className="text-[#DB2777]">↔</strong> {cc.fileB}
+                      <span className="truncate text-[#141110]">
+                        {cc.fileA} <strong className="text-[#ef4a23]">↔</strong> {cc.fileB}
                       </span>
-                      <span className="shrink-0 font-semibold text-[#7C3AED]">
+                      <span className="shrink-0 font-semibold text-[#141110]">
                         {cc.count}x ({cc.percentage}%)
                       </span>
                     </div>
@@ -213,25 +215,25 @@ export function AnalyticsView({
               </div>
             </div>
 
-            <div className="rm-card rounded-2xl p-5 lg:col-span-6">
-              <h3 className="mb-4 font-display text-sm font-semibold text-[#1F161B]">
+            <div className="k-card rounded-2xl p-5 lg:col-span-6">
+              <h3 className="mb-4 font-k-display text-lg text-[#141110]">
                 Contributor Activity &amp; Modules Touched
               </h3>
               <div className="space-y-2.5">
                 {report.contributors
                   .filter(c => authorFilter === 'ALL' || c.name === authorFilter)
                   .map(c => (
-                    <div key={c.name} className="rounded-xl border border-[#BE185D]/12 bg-[#FFF7F9] p-3">
-                      <div className="mb-1 flex justify-between text-sm font-semibold text-[#1F161B]">
+                    <div key={c.name} className="rounded-xl border border-[#141110]/12 bg-[#faf3e4]/80 p-3">
+                      <div className="mb-1 flex justify-between text-sm font-semibold text-[#141110]">
                         <span>{c.name}</span>
-                        <span className="font-mono-code text-xs text-[#DB2777]">
+                        <span className="font-mono-code text-xs text-[#ef4a23]">
                           {c.sharePercent}% ({c.commits} commits)
                         </span>
                       </div>
-                      <div className="mb-1.5 font-mono-code text-xs text-[#6B5460]">
+                      <div className="mb-1.5 font-mono-code text-xs text-[#141110]/70">
                         Modules: {c.modulesTouched.join(', ') || 'None'}
                       </div>
-                      <span className="inline-block rounded border border-[#D97706]/25 bg-[#FFFBEB] px-2 py-0.5 font-mono-code text-[11px] text-[#D97706]">
+                      <span className="inline-block rounded border border-[#141110]/15 bg-[#ffd46e]/50 px-2 py-0.5 font-mono-code text-[11px] text-[#141110]">
                         {c.note}
                       </span>
                     </div>

@@ -19,7 +19,7 @@ import type {
   RepositoryAnalysis,
 } from '../../../shared/types.ts';
 
-const LANE_COLORS = ['#DB2777', '#7C3AED', '#059669', '#0284C7', '#D97706', '#E11D48'];
+const LANE_COLORS = ['#ef4a23', '#141110', '#0284c7', '#4a7c59', '#b45309', '#9d174d'];
 
 export function CommitExplorerView({
   repo,
@@ -213,17 +213,17 @@ export function CommitExplorerView({
   }, [displayedCommits, rangeStart, rangeEnd]);
 
   return (
-    <div className="anim-fade-up space-y-4">
+    <div className="space-y-4">
       {/* Filter Toolbar */}
-      <div className="rm-card flex flex-wrap items-center gap-2.5 rounded-2xl p-3.5">
-        <div className="flex min-w-[200px] flex-1 items-center gap-2 rounded-xl border border-[#BE185D]/15 bg-[#FFF7F9] px-3 py-2">
-          <Search className="h-4 w-4 text-[#6B5460]" />
+      <div className="k-card flex flex-wrap items-center gap-2.5 rounded-2xl p-3.5">
+        <div className="flex min-w-[200px] flex-1 items-center gap-2 rounded-xl border border-[#141110]/15 bg-[#faf3e4]/80 px-3 py-2">
+          <Search className="h-4 w-4 text-[#141110]/55" />
           <input
             type="text"
             value={commitSearch}
             onChange={e => setCommitSearch(e.target.value)}
             placeholder="Search hash, message, or file..."
-            className="w-full bg-transparent font-mono-code text-xs text-[#1F161B] placeholder-[#6B5460]/60 outline-none"
+            className="w-full bg-transparent font-mono-code text-xs text-[#141110] placeholder-[#141110]/45 outline-none"
           />
         </div>
 
@@ -231,7 +231,7 @@ export function CommitExplorerView({
           value={branchFilter}
           onChange={e => setBranchFilter(e.target.value)}
           aria-label="Filter by branch"
-          className="rounded-xl border border-[#BE185D]/15 bg-[#FFF7F9] px-3 py-2 font-mono-code text-xs text-[#1F161B] outline-none"
+          className="rounded-xl border border-[#141110]/15 bg-[#faf3e4]/80 px-3 py-2 font-mono-code text-xs text-[#141110] outline-none"
         >
           <option value="ALL">All Branches ({repo.branches.length})</option>
           {repo.branches.map(b => (
@@ -246,7 +246,7 @@ export function CommitExplorerView({
           value={authorFilter}
           onChange={e => setAuthorFilter(e.target.value)}
           aria-label="Filter by author"
-          className="rounded-xl border border-[#BE185D]/15 bg-[#FFF7F9] px-3 py-2 font-mono-code text-xs text-[#1F161B] outline-none"
+          className="rounded-xl border border-[#141110]/15 bg-[#faf3e4]/80 px-3 py-2 font-mono-code text-xs text-[#141110] outline-none"
         >
           <option value="ALL">All Authors</option>
           {uniqueAuthors.map(a => (
@@ -260,7 +260,7 @@ export function CommitExplorerView({
           value={dateFilter}
           onChange={e => setDateFilter(e.target.value)}
           aria-label="Filter by date"
-          className="rounded-xl border border-[#BE185D]/15 bg-[#FFF7F9] px-3 py-2 font-mono-code text-xs text-[#1F161B] outline-none"
+          className="rounded-xl border border-[#141110]/15 bg-[#faf3e4]/80 px-3 py-2 font-mono-code text-xs text-[#141110] outline-none"
         >
           <option value="ALL">All Dates</option>
           {uniqueDates.map(d => (
@@ -275,8 +275,8 @@ export function CommitExplorerView({
           onClick={() => setMergesOnly(v => !v)}
           className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
             mergesOnly
-              ? 'border-[#DB2777] bg-[#DB2777] text-white'
-              : 'border-[#BE185D]/15 bg-[#FFF7F9] text-[#6B5460]'
+              ? 'border-[#141110] bg-[#ef4a23] text-[#faf3e4]'
+              : 'border-[#141110]/15 bg-[#faf3e4]/80 text-[#141110]/75 hover:bg-[#ffd46e]/40'
           }`}
         >
           Merges Only
@@ -293,8 +293,8 @@ export function CommitExplorerView({
           }}
           className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
             rangeMode
-              ? 'border-[#0284C7] bg-[#0284C7] text-white'
-              : 'border-[#BE185D]/15 bg-[#FFF7F9] text-[#6B5460]'
+              ? 'border-[#141110] bg-[#141110] text-[#ffd46e]'
+              : 'border-[#141110]/15 bg-[#faf3e4]/80 text-[#141110]/75 hover:bg-[#8fc6e8]/40'
           }`}
         >
           Range Mode
@@ -304,7 +304,7 @@ export function CommitExplorerView({
           <button
             type="button"
             onClick={() => setDagZoom(z => Math.max(0.75, +(z - 0.15).toFixed(2)))}
-            className="rounded-lg border border-[#BE185D]/15 bg-[#FFF7F9] p-2 text-[#6B5460] hover:text-[#1F161B]"
+            className="rounded-lg border border-[#141110]/15 bg-[#faf3e4] p-2 text-[#141110]/75 hover:text-[#141110]"
             title="Zoom out"
           >
             <Minus className="h-3.5 w-3.5" />
@@ -315,7 +315,7 @@ export function CommitExplorerView({
               setDagZoom(1);
               setPan({ x: 0, y: 0 });
             }}
-            className="rounded-lg border border-[#BE185D]/15 bg-[#FFF7F9] px-2 py-1.5 font-mono-code text-[11px] text-[#6B5460]"
+            className="rounded-lg border border-[#141110]/15 bg-[#faf3e4] px-2.5 py-1.5 font-mono-code text-[11px] font-semibold text-[#141110]"
             title="Reset zoom and pan"
           >
             {Math.round(dagZoom * 100)}%
@@ -323,7 +323,7 @@ export function CommitExplorerView({
           <button
             type="button"
             onClick={() => setDagZoom(z => Math.min(1.4, +(z + 0.15).toFixed(2)))}
-            className="rounded-lg border border-[#BE185D]/15 bg-[#FFF7F9] p-2 text-[#6B5460] hover:text-[#1F161B]"
+            className="rounded-lg border border-[#141110]/15 bg-[#faf3e4] p-2 text-[#141110]/75 hover:text-[#141110]"
             title="Zoom in"
           >
             <Plus className="h-3.5 w-3.5" />
@@ -333,8 +333,8 @@ export function CommitExplorerView({
 
       {/* Main Split: DAG + Inspector */}
       <div className="grid items-start gap-6 lg:grid-cols-12">
-        <div className="rm-card overflow-hidden rounded-2xl lg:col-span-7">
-          <div className="flex items-center justify-between border-b border-[#BE185D]/12 bg-[#FDF0F4]/60 px-4 py-3 font-mono-code text-xs text-[#6B5460]">
+        <div className="k-card overflow-hidden rounded-2xl lg:col-span-7">
+          <div className="flex items-center justify-between border-b border-[#141110]/12 bg-[#faf3e4]/80 px-4 py-3 font-mono-code text-xs text-[#141110]/70">
             <span>
               {displayedCommits.length} of {filteredCommits.length} commits shown
             </span>
@@ -356,7 +356,7 @@ export function CommitExplorerView({
                       setCommitSearch('');
                       setMergesOnly(false);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#DB2777] px-3 py-1.5 text-xs font-semibold text-white"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#141110] px-4 py-2 text-xs font-semibold text-[#faf3e4]"
                   >
                     <RotateCcw className="h-3.5 w-3.5" /> Reset Filters
                   </button>
@@ -365,9 +365,9 @@ export function CommitExplorerView({
             </div>
           ) : (
             <div
-              className="max-h-[640px] cursor-grab select-none overflow-auto bg-[#FFFFFF] p-2 active:cursor-grabbing"
+              className="max-h-[640px] cursor-grab select-none overflow-auto bg-[#ffffff] p-2 active:cursor-grabbing"
               style={{
-                backgroundImage: 'radial-gradient(rgba(219,39,119,0.12) 1px, transparent 1px)',
+                backgroundImage: 'radial-gradient(rgba(20,17,16,0.12) 1px, transparent 1px)',
                 backgroundSize: '20px 20px',
               }}
               onMouseDown={e => {
@@ -414,7 +414,7 @@ export function CommitExplorerView({
                       <g
                         key={c.hash}
                         className="dag-commit-hit cursor-pointer transition-opacity duration-200"
-                        style={{ opacity: dimmed ? 0.38 : 1 }}
+                        style={{ opacity: dimmed ? 0.36 : 1 }}
                         onClick={() => {
                           if (rangeMode) {
                             if (!rangeStart || (rangeStart && rangeEnd)) {
@@ -434,13 +434,13 @@ export function CommitExplorerView({
                           width={svgWidth}
                           height={rowH}
                           rx="8"
-                          fill={isSel ? '#FCE4EC' : isRangeSel ? '#E0F2FE' : 'transparent'}
+                          fill={isSel ? '#ffd46e55' : isRangeSel ? '#8fc6e844' : 'transparent'}
                         />
 
                         {c.parents.map((pid, pIdx) => {
                           const t = posMap.get(pid);
                           if (!t) return null;
-                          const edgeCol = pIdx > 0 ? '#7C3AED' : col;
+                          const edgeCol = pIdx > 0 ? '#0284c7' : col;
                           const midY = (p.y + t.y) / 2;
                           return (
                             <path
@@ -456,7 +456,7 @@ export function CommitExplorerView({
 
                         {c.isMerge ? (
                           <g transform={`translate(${p.x}, ${p.y})`}>
-                            <circle r={isSel ? 10 : 8} fill="#FFFFFF" stroke={col} strokeWidth="2.6" />
+                            <circle r={isSel ? 10 : 8} fill="#ffffff" stroke={col} strokeWidth="2.6" />
                             <circle r="4" fill={col} />
                           </g>
                         ) : (
@@ -465,22 +465,22 @@ export function CommitExplorerView({
                             cy={p.y}
                             r={isSel ? 8.5 : 6}
                             fill={col}
-                            stroke="#FFFFFF"
+                            stroke="#ffffff"
                             strokeWidth="2"
                           />
                         )}
 
-                        <text x={msgX} y={p.y - 4} fill="#1F161B" fontSize="12.5" fontWeight="600">
+                        <text x={msgX} y={p.y - 4} fill="#141110" fontSize="12.5" fontWeight="600">
                           {c.subject.length > 48 ? c.subject.slice(0, 48) + '…' : c.subject}
                         </text>
-                        <text x={msgX} y={p.y + 13} fill="#6B5460" fontSize="10.5" className="font-mono-code">
+                        <text x={msgX} y={p.y + 13} fill="#5c534a" fontSize="10.5" className="font-mono-code">
                           {c.shortHash} · {c.authorName} · {c.date.slice(0, 10)}
                           {c.isMerge ? ` · merge (${c.parents.length} parents)` : ''}
                         </text>
 
                         {tips.slice(0, 2).map((bName, bIdx) => (
                           <g key={`${c.hash}-${bName}`} transform={`translate(${svgWidth - 132 - bIdx * 124}, ${p.y - 10})`}>
-                            <rect width="118" height="20" rx="6" fill="#FFFFFF" stroke={col} strokeWidth="1.2" />
+                            <rect width="118" height="20" rx="6" fill="#faf3e4" stroke={col} strokeWidth="1.2" />
                             <text
                               x="59"
                               y="13.5"
@@ -501,11 +501,11 @@ export function CommitExplorerView({
               </svg>
 
               {filteredCommits.length > displayedCommits.length && (
-                <div className="border-t border-[#BE185D]/12 bg-[#FDF0F4]/60 p-3 text-center">
+                <div className="border-t border-[#141110]/12 bg-[#faf3e4]/80 p-3 text-center">
                   <button
                     type="button"
                     onClick={() => setVisibleLimit(l => l + 80)}
-                    className="rounded-lg border border-[#BE185D]/20 bg-[#FFFFFF] px-4 py-1.5 font-mono-code text-xs font-semibold text-[#DB2777] hover:bg-[#FCE4EC]"
+                    className="rounded-full border border-[#141110]/20 bg-[#ffffff] px-4 py-1.5 font-mono-code text-xs font-semibold text-[#141110] hover:bg-[#ffd46e]"
                   >
                     Load more commits ({filteredCommits.length - displayedCommits.length} remaining)
                   </button>
@@ -516,7 +516,7 @@ export function CommitExplorerView({
         </div>
 
         {/* Right Sticky Commit Inspector */}
-        <aside className="rm-card anim-slide-right sticky top-20 rounded-2xl p-5 lg:col-span-5">
+        <aside className="k-card sticky top-20 rounded-2xl p-5 lg:col-span-5">
           {rangeMode ? (
             rangeLoading ? (
               <div className="space-y-3">
@@ -526,15 +526,15 @@ export function CommitExplorerView({
             ) : rangeSummary ? (
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="rounded bg-[#E0F2FE] px-2.5 py-1 font-mono-code text-xs font-semibold text-[#0284C7]">
+                  <span className="rounded-full border border-[#141110]/20 bg-[#8fc6e8] px-3 py-1 font-mono-code text-xs font-semibold text-[#141110]">
                     Range Summary ({rangeSummary.commitCount} commits)
                   </span>
                   <ModeBadge mode={rangeSummary.mode} model={rangeSummary.model} />
                 </div>
-                <div className="font-mono-code text-xs text-[#6B5460]">
+                <div className="font-mono-code text-xs text-[#141110]/70">
                   {rangeSummary.fromHash.slice(0, 7)} .. {rangeSummary.toHash.slice(0, 7)} ·{' '}
-                  <span className="text-[#059669]">+{rangeSummary.totalAdditions}</span>{' '}
-                  <span className="text-[#E11D48]">-{rangeSummary.totalDeletions}</span>
+                  <span className="font-semibold text-[#166534]">+{rangeSummary.totalAdditions}</span>{' '}
+                  <span className="font-semibold text-[#b91c1c]">-{rangeSummary.totalDeletions}</span>
                 </div>
                 {!rangeSummary.analysisCoverage.complete && rangeSummary.analysisCoverage.omittedNote && (
                   <NoticeBanner
@@ -543,18 +543,18 @@ export function CommitExplorerView({
                     message={rangeSummary.analysisCoverage.omittedNote}
                   />
                 )}
-                <div className="space-y-2 rounded-xl border border-[#BE185D]/12 bg-[#FDF0F4] p-3.5 text-xs">
+                <div className="space-y-2 rounded-xl border border-[#141110]/12 bg-[#faf3e4]/80 p-3.5 text-xs">
                   <p>
-                    <strong className="text-[#DB2777]">Feature Evolution:</strong>{' '}
-                    <span className="text-[#1F161B]">{rangeSummary.featureEvolution}</span>
+                    <strong className="text-[#ef4a23]">Feature Evolution:</strong>{' '}
+                    <span className="text-[#141110]">{rangeSummary.featureEvolution}</span>
                   </p>
                   <p>
-                    <strong className="text-[#7C3AED]">Bug Fixes:</strong>{' '}
-                    <span className="text-[#1F161B]">{rangeSummary.bugFixSummary}</span>
+                    <strong className="text-[#0284c7]">Bug Fixes:</strong>{' '}
+                    <span className="text-[#141110]">{rangeSummary.bugFixSummary}</span>
                   </p>
                 </div>
                 <div>
-                  <div className="mb-1.5 font-mono-code text-[11px] uppercase text-[#6B5460]">
+                  <div className="mb-1.5 font-mono-code text-[11px] uppercase text-[#141110]/60">
                     Modules Changed ({rangeSummary.moduleChanges.length})
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -563,7 +563,7 @@ export function CommitExplorerView({
                         key={m.moduleId}
                         type="button"
                         onClick={() => onSelectModule(m.moduleId)}
-                        className="rounded-lg border border-[#BE185D]/15 bg-[#FFF7F9] px-2.5 py-1 font-mono-code text-[11px] text-[#1F161B] hover:bg-[#FCE4EC]"
+                        className="rounded-lg border border-[#141110]/15 bg-[#faf3e4] px-2.5 py-1 font-mono-code text-[11px] text-[#141110] hover:bg-[#ffd46e]"
                       >
                         {m.moduleId} ({m.filesChanged})
                       </button>
@@ -574,12 +574,12 @@ export function CommitExplorerView({
                   {rangeSummary.filesChanged.map(f => (
                     <div
                       key={f.path}
-                      className="flex items-center justify-between rounded-lg border border-[#BE185D]/12 bg-[#FFF7F9] px-2.5 py-1.5 font-mono-code text-[11px]"
+                      className="flex items-center justify-between rounded-lg border border-[#141110]/12 bg-[#faf3e4]/70 px-2.5 py-1.5 font-mono-code text-[11px]"
                     >
-                      <span className="truncate text-[#1F161B]">{f.path}</span>
+                      <span className="truncate text-[#141110]">{f.path}</span>
                       <span className="ml-2 shrink-0">
-                        <span className="text-[#059669]">+{f.additions}</span>{' '}
-                        <span className="text-[#E11D48]">-{f.deletions}</span>
+                        <span className="text-[#166534]">+{f.additions}</span>{' '}
+                        <span className="text-[#b91c1c]">-{f.deletions}</span>
                       </span>
                     </div>
                   ))}
@@ -600,46 +600,46 @@ export function CommitExplorerView({
                     navigator.clipboard?.writeText(selectedCommit.hash).catch(() => {});
                     onNotify(`Full hash copied: ${selectedCommit.shortHash}`);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#DB2777]/30 bg-[#FCE4EC] px-2.5 py-1 font-mono-code text-xs font-semibold text-[#DB2777] hover:bg-[#FBCFE8]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#141110]/20 bg-[#ffd46e] px-3 py-1 font-mono-code text-xs font-semibold text-[#141110] hover:bg-[#ef4a23] hover:text-[#faf3e4]"
                 >
                   {selectedCommit.shortHash} <Copy className="h-3 w-3" />
                 </button>
-                <span className="rounded-md border border-[#0284C7]/25 bg-[#E0F2FE] px-2.5 py-1 font-mono-code text-xs text-[#0284C7]">
+                <span className="rounded-full border border-[#141110]/20 bg-[#8fc6e8]/45 px-3 py-1 font-mono-code text-xs font-semibold text-[#141110]">
                   {selectedCommit.primaryBranch}
                 </span>
                 {selectedCommit.isMerge && (
-                  <span className="rounded-md border border-[#7C3AED]/25 bg-[#EDE9FE] px-2.5 py-1 font-mono-code text-xs text-[#7C3AED]">
+                  <span className="rounded-full border border-[#141110]/20 bg-[#f6a9c2]/55 px-3 py-1 font-mono-code text-xs font-semibold text-[#141110]">
                     Merge ({selectedCommit.parents.length} parents)
                   </span>
                 )}
               </div>
 
               <div>
-                <h3 className="mb-1 font-display text-base font-bold leading-snug text-[#1F161B]">
+                <h3 className="mb-1 font-k-display text-lg leading-snug text-[#141110]">
                   {selectedCommit.subject}
                 </h3>
                 {selectedCommit.body && (
-                  <p className="mb-1.5 whitespace-pre-wrap rounded-lg bg-[#FFF7F9] p-2 font-mono-code text-[11px] text-[#6B5460]">
+                  <p className="mb-1.5 whitespace-pre-wrap rounded-lg border border-[#141110]/10 bg-[#faf3e4]/70 p-2 font-mono-code text-[11px] text-[#141110]/75">
                     {selectedCommit.body}
                   </p>
                 )}
-                <p className="font-mono-code text-xs text-[#6B5460]">
+                <p className="font-mono-code text-xs text-[#141110]/65">
                   {selectedCommit.authorName}
                   {selectedCommit.authorEmail ? ` <${selectedCommit.authorEmail}>` : ''} · {selectedCommit.date}
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-[#6B5460]">Parents:</span>
+                <span className="text-xs font-semibold text-[#141110]/70">Parents:</span>
                 {selectedCommit.parents.length === 0 ? (
-                  <span className="font-mono-code text-xs text-[#6B5460]">Root commit</span>
+                  <span className="font-mono-code text-xs text-[#141110]/60">Root commit</span>
                 ) : (
                   selectedCommit.parents.map((pid, idx) => (
                     <button
                       key={pid}
                       type="button"
                       onClick={() => onSelectHash(pid)}
-                      className="rounded border border-[#BE185D]/20 bg-[#FFF7F9] px-2 py-1 font-mono-code text-[11px] text-[#1F161B] hover:bg-[#FCE4EC]"
+                      className="rounded-lg border border-[#141110]/20 bg-[#faf3e4] px-2.5 py-1 font-mono-code text-[11px] text-[#141110] hover:bg-[#ffd46e]"
                     >
                       P{idx + 1}: {pid.slice(0, 7)}
                     </button>
@@ -648,9 +648,9 @@ export function CommitExplorerView({
               </div>
 
               {/* Grounded Change Explanation */}
-              <div className="space-y-2.5 rounded-xl border border-[#DB2777]/20 bg-[#FDF0F4] p-4">
+              <div className="space-y-2.5 rounded-xl border border-[#141110]/15 bg-[#faf3e4]/85 p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 font-mono-code text-xs font-semibold text-[#DB2777]">
+                  <div className="flex items-center gap-1.5 font-mono-code text-xs font-semibold text-[#ef4a23]">
                     <Sparkles className="h-3.5 w-3.5" /> Grounded Change Explanation
                   </div>
                   {explanation && <ModeBadge mode={explanation.mode} model={explanation.model} />}
@@ -663,22 +663,22 @@ export function CommitExplorerView({
                 ) : explanation ? (
                   <div className="space-y-2 text-xs">
                     <p>
-                      <strong className="text-[#1F161B]">What changed:</strong>{' '}
-                      <span className="text-[#6B5460]">{explanation.whatChanged}</span>
+                      <strong className="text-[#141110]">What changed:</strong>{' '}
+                      <span className="text-[#141110]/75">{explanation.whatChanged}</span>
                     </p>
                     <p>
-                      <strong className="text-[#1F161B]">Technical impact:</strong>{' '}
-                      <span className="text-[#6B5460]">{explanation.technicalImpact}</span>
+                      <strong className="text-[#141110]">Technical impact:</strong>{' '}
+                      <span className="text-[#141110]/75">{explanation.technicalImpact}</span>
                     </p>
                     <p>
-                      <strong className="text-[#1F161B]">Potential impact:</strong>{' '}
-                      <span className="text-[#6B5460]">{explanation.potentialImpact.summary}</span>
+                      <strong className="text-[#141110]">Potential impact:</strong>{' '}
+                      <span className="text-[#141110]/75">{explanation.potentialImpact.summary}</span>
                     </p>
-                    <div className="rounded-lg border-l-2 border-[#0284C7] bg-[#FFFFFF] p-2.5 text-[#6B5460]">
-                      <strong className="text-[#1F161B]">Why:</strong> {explanation.whyChanged}
+                    <div className="rounded-lg border-l-2 border-[#ef4a23] bg-[#ffffff] p-2.5 text-[#141110]/80">
+                      <strong className="text-[#141110]">Why:</strong> {explanation.whyChanged}
                     </div>
                     {!explanation.analysisCoverage.complete && explanation.analysisCoverage.note && (
-                      <div className="rounded-lg border border-[#D97706]/30 bg-[#FFFBEB] p-2 font-mono-code text-[11px] text-[#D97706]">
+                      <div className="rounded-lg border border-[#141110]/20 bg-[#ffd46e]/40 p-2 font-mono-code text-[11px] text-[#141110]">
                         ⚠ {explanation.analysisCoverage.note}
                       </div>
                     )}
@@ -689,17 +689,17 @@ export function CommitExplorerView({
               <button
                 type="button"
                 onClick={() => onAskAboutCommit(selectedCommit.hash)}
-                className="w-full rounded-xl border border-[#DB2777]/30 bg-[#FCE4EC] px-3 py-2 text-xs font-semibold text-[#DB2777] hover:bg-[#FBCFE8]"
+                className="w-full rounded-full bg-[#141110] px-4 py-2.5 text-xs font-semibold text-[#faf3e4] transition-colors hover:bg-[#ef4a23]"
               >
                 Ask RepoMind AI about {selectedCommit.shortHash}
               </button>
 
               {/* Changed Files & Unified Diff */}
               <div>
-                <div className="mb-2 font-mono-code text-xs text-[#6B5460]">
+                <div className="mb-2 font-mono-code text-xs text-[#141110]/65">
                   CHANGED FILES ({selectedCommit.files.length}) ·{' '}
-                  <span className="text-[#059669]">+{selectedCommit.totalAdditions}</span>{' '}
-                  <span className="text-[#E11D48]">-{selectedCommit.totalDeletions}</span>
+                  <span className="font-semibold text-[#166534]">+{selectedCommit.totalAdditions}</span>{' '}
+                  <span className="font-semibold text-[#b91c1c]">-{selectedCommit.totalDeletions}</span>
                 </div>
                 {diffLoading ? (
                   <Skeleton className="h-24 w-full" />
@@ -709,20 +709,20 @@ export function CommitExplorerView({
                       const key = `${selectedCommit.hash}-${f.path}`;
                       const open = !!expandedDiffs[key];
                       return (
-                        <div key={f.path} className="overflow-hidden rounded-xl border border-[#BE185D]/15 bg-[#FFFFFF]">
+                        <div key={f.path} className="overflow-hidden rounded-xl border border-[#141110]/15 bg-[#ffffff]">
                           <button
                             type="button"
                             onClick={() => setExpandedDiffs(prev => ({ ...prev, [key]: !prev[key] }))}
-                            className="flex w-full items-center justify-between px-3 py-2 font-mono-code text-xs hover:bg-[#FFF7F9]"
+                            className="flex w-full items-center justify-between px-3 py-2 font-mono-code text-xs hover:bg-[#faf3e4]"
                           >
-                            <span className="truncate text-[#1F161B]">{f.path}</span>
+                            <span className="truncate text-[#141110]">{f.path}</span>
                             <span className="ml-2 flex shrink-0 items-center gap-2">
-                              <span className="font-semibold text-[#059669]">+{f.additions}</span>
-                              <span className="font-semibold text-[#E11D48]">-{f.deletions}</span>
+                              <span className="font-semibold text-[#166534]">+{f.additions}</span>
+                              <span className="font-semibold text-[#b91c1c]">-{f.deletions}</span>
                               {open ? (
-                                <ChevronUp className="h-3.5 w-3.5 text-[#6B5460]" />
+                                <ChevronUp className="h-3.5 w-3.5 text-[#141110]/60" />
                               ) : (
-                                <ChevronDown className="h-3.5 w-3.5 text-[#6B5460]" />
+                                <ChevronDown className="h-3.5 w-3.5 text-[#141110]/60" />
                               )}
                             </span>
                           </button>

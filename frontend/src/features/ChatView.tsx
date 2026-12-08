@@ -156,9 +156,9 @@ export function ChatView({
   }, [activeConversation?.messages.length, isStreaming]);
 
   return (
-    <div className="anim-fade-up grid gap-5 lg:grid-cols-12">
+    <div className="grid gap-5 lg:grid-cols-12">
       {/* Left: Conversations & Suggested Questions */}
-      <div className="rm-card flex flex-col gap-4 rounded-2xl p-4 lg:col-span-3">
+      <div className="k-card flex flex-col gap-4 rounded-2xl p-4 lg:col-span-3">
         <button
           type="button"
           onClick={() => {
@@ -166,13 +166,13 @@ export function ChatView({
             setConversations(prev => [{ id, title: 'New Investigation', messages: [] }, ...prev]);
             setActiveConvId(id);
           }}
-          className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#DB2777] px-3 py-2.5 text-xs font-semibold text-white hover:bg-[#BE185D]"
+          className="flex w-full items-center justify-center gap-1.5 rounded-full bg-[#141110] px-4 py-2.5 text-xs font-semibold text-[#faf3e4] transition-colors hover:bg-[#ef4a23]"
         >
           <Plus className="h-3.5 w-3.5" /> New Conversation
         </button>
 
         <div>
-          <div className="mb-2 font-mono-code text-[11px] text-[#6B5460]">CONVERSATIONS</div>
+          <div className="mb-2 font-mono-code text-[11px] text-[#141110]/60">CONVERSATIONS</div>
           <div className="space-y-1">
             {conversations.map(c => (
               <button
@@ -181,8 +181,8 @@ export function ChatView({
                 onClick={() => setActiveConvId(c.id)}
                 className={`w-full truncate rounded-lg px-3 py-2 text-left text-xs ${
                   c.id === activeConvId
-                    ? 'bg-[#FCE4EC] font-semibold text-[#DB2777]'
-                    : 'text-[#6B5460] hover:bg-[#FFF7F9]'
+                    ? 'border border-[#141110]/20 bg-[#ffd46e] font-semibold text-[#141110]'
+                    : 'text-[#141110]/65 hover:bg-[#faf3e4]'
                 }`}
               >
                 {c.title}
@@ -191,8 +191,8 @@ export function ChatView({
           </div>
         </div>
 
-        <div className="border-t border-[#BE185D]/12 pt-3">
-          <div className="mb-2 font-mono-code text-[11px] text-[#6B5460]">SUGGESTED QUESTIONS</div>
+        <div className="border-t border-[#141110]/12 pt-3">
+          <div className="mb-2 font-mono-code text-[11px] text-[#141110]/60">SUGGESTED QUESTIONS</div>
           <div className="space-y-1.5">
             {suggestedQuestions.map(q => (
               <button
@@ -200,7 +200,7 @@ export function ChatView({
                 type="button"
                 onClick={() => sendChatMessage(q)}
                 disabled={isStreaming}
-                className="w-full rounded-lg border border-[#BE185D]/12 bg-[#FFF7F9] p-2.5 text-left text-xs text-[#6B5460] transition-colors hover:bg-[#FCE4EC] hover:text-[#1F161B] disabled:opacity-50"
+                className="w-full rounded-lg border border-[#141110]/12 bg-[#faf3e4]/80 p-2.5 text-left text-xs text-[#141110]/75 transition-colors hover:border-[#141110]/30 hover:bg-[#ffd46e]/50 hover:text-[#141110] disabled:opacity-50"
               >
                 {q}
               </button>
@@ -210,11 +210,11 @@ export function ChatView({
       </div>
 
       {/* Center: Chat Stream */}
-      <div className="rm-card flex h-[640px] flex-col rounded-2xl lg:col-span-6">
-        <div className="flex items-center justify-between rounded-t-2xl border-b border-[#BE185D]/12 bg-[#FDF0F4]/60 px-4 py-3">
+      <div className="k-card flex h-[640px] flex-col rounded-2xl lg:col-span-6">
+        <div className="flex items-center justify-between rounded-t-2xl border-b border-[#141110]/12 bg-[#faf3e4]/80 px-4 py-3">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-[#DB2777]" />
-            <span className="font-display text-sm font-semibold text-[#1F161B]">
+            <Sparkles className="h-4 w-4 text-[#ef4a23]" />
+            <span className="font-k-display text-base text-[#141110]">
               RepoMind AI — Your Codebase Expert
             </span>
           </div>
@@ -232,16 +232,16 @@ export function ChatView({
               <div
                 className={`max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                   m.role === 'user'
-                    ? 'rounded-br-sm bg-[#DB2777] text-white'
-                    : 'rounded-bl-sm border border-[#BE185D]/15 bg-[#FFF7F9] text-[#1F161B]'
+                    ? 'rounded-br-sm bg-[#141110] text-[#faf3e4]'
+                    : 'rounded-bl-sm border border-[#141110]/15 bg-[#faf3e4]/85 text-[#141110]'
                 }`}
               >
                 {m.role === 'assistant' && m.mode && (
                   <div className="mb-2 flex flex-wrap items-center gap-2">
                     <ModeBadge mode={m.mode} model={m.model} />
                     {m.insufficientEvidence && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-[#D97706]/35 bg-[#FFFBEB] px-2 py-0.5 font-mono-code text-[10px] text-[#D97706]">
-                        <AlertTriangle className="h-3 w-3" /> Insufficient Evidence
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#141110]/20 bg-[#ffd46e] px-2.5 py-0.5 font-mono-code text-[10px] font-semibold text-[#141110]">
+                        <AlertTriangle className="h-3 w-3 text-[#ef4a23]" /> Insufficient Evidence
                       </span>
                     )}
                   </div>
@@ -250,19 +250,19 @@ export function ChatView({
                 <p className="whitespace-pre-line">{m.text}</p>
 
                 {m.evidenceSummary && (
-                  <div className="mt-2 border-t border-[#BE185D]/10 pt-2 font-mono-code text-[11px] text-[#6B5460]">
+                  <div className="mt-2 border-t border-[#141110]/12 pt-2 font-mono-code text-[11px] text-[#141110]/65">
                     {m.evidenceSummary}
                   </div>
                 )}
 
                 {m.citations && m.citations.length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#BE185D]/12 pt-2.5">
+                  <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#141110]/12 pt-2.5">
                     {m.citations.map((ev, idx) => (
                       <button
                         key={`${ev.type}-${ev.id}-${idx}`}
                         type="button"
                         onClick={() => onNavigateCitation(ev)}
-                        className="inline-flex items-center gap-1 rounded-md border border-[#0284C7]/30 bg-[#E0F2FE] px-2 py-1 font-mono-code text-[11px] text-[#0284C7] hover:bg-[#BAE6FD]"
+                        className="inline-flex items-center gap-1 rounded-md border border-[#141110]/20 bg-[#8fc6e8]/45 px-2 py-1 font-mono-code text-[11px] font-semibold text-[#141110] hover:bg-[#8fc6e8]"
                       >
                         <ExternalLink className="h-3 w-3 shrink-0" />
                         <span className="max-w-[220px] truncate">{ev.label}</span>
@@ -279,7 +279,7 @@ export function ChatView({
                     navigator.clipboard?.writeText(m.text).catch(() => {});
                     onNotify('Answer copied');
                   }}
-                  className="mt-1 inline-flex items-center gap-1 px-1 text-[11px] text-[#6B5460] hover:text-[#1F161B]"
+                  className="mt-1 inline-flex items-center gap-1 px-1 text-[11px] text-[#141110]/60 hover:text-[#141110]"
                 >
                   <Copy className="h-3 w-3" /> Copy
                 </button>
@@ -287,15 +287,15 @@ export function ChatView({
             </div>
           ))}
           {isStreaming && (
-            <div className="flex items-center gap-2 font-mono-code text-xs text-[#DB2777]">
+            <div className="flex items-center gap-2 font-mono-code text-xs text-[#ef4a23]">
               <RefreshCw className="h-3.5 w-3.5 animate-spin" /> Searching commits, diffs &amp; module graph...
             </div>
           )}
         </div>
 
-        <div className="rounded-b-2xl border-t border-[#BE185D]/12 bg-[#FDF0F4]/60 p-3.5">
+        <div className="rounded-b-2xl border-t border-[#141110]/12 bg-[#faf3e4]/80 p-3.5">
           <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-[11px] text-[#6B5460]">Scope:</span>
+            <span className="mr-1 text-[11px] font-semibold text-[#141110]/65">Scope:</span>
             {[
               { id: 'global', label: 'Entire Repo' },
               { id: 'commit', label: `Commit (${selectedCommitHash.slice(0, 7) || 'none'})` },
@@ -305,10 +305,10 @@ export function ChatView({
                 key={s.id}
                 type="button"
                 onClick={() => setChatScope(s.id as 'global' | 'commit' | 'module')}
-                className={`rounded-md px-2.5 py-1 font-mono-code text-[11px] ${
+                className={`rounded-md px-2.5 py-1 font-mono-code text-[11px] font-semibold ${
                   chatScope === s.id
-                    ? 'bg-[#DB2777] text-white'
-                    : 'border border-[#BE185D]/15 bg-[#FFFFFF] text-[#6B5460]'
+                    ? 'bg-[#ef4a23] text-[#faf3e4]'
+                    : 'border border-[#141110]/15 bg-[#ffffff] text-[#141110]/70 hover:bg-[#ffd46e]/40'
                 }`}
               >
                 {s.label}
@@ -328,12 +328,13 @@ export function ChatView({
               value={chatInput}
               onChange={e => setChatInput(e.target.value)}
               placeholder="Ask about commits, dependencies, or files..."
-              className="flex-1 rounded-xl border border-[#BE185D]/20 bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#1F161B] outline-none focus:border-[#DB2777]"
+              className="flex-1 rounded-xl border border-[#141110]/20 bg-[#ffffff] px-3.5 py-2.5 text-sm text-[#141110] outline-none focus:border-[#ef4a23]"
             />
             <button
               type="submit"
               disabled={isStreaming || !chatInput.trim()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#DB2777] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#BE185D] disabled:opacity-50"
+              aria-label="Send message"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#141110] px-4 py-2.5 text-sm font-semibold text-[#faf3e4] transition-colors hover:bg-[#ef4a23] disabled:opacity-50"
             >
               <Send className="h-4 w-4" />
             </button>
@@ -342,17 +343,17 @@ export function ChatView({
       </div>
 
       {/* Right: Repository Context Panel */}
-      <div className="rm-card space-y-4 rounded-2xl p-4 lg:col-span-3">
-        <h3 className="font-display text-sm font-semibold text-[#1F161B]">Repository Context</h3>
+      <div className="k-card space-y-4 rounded-2xl p-4 lg:col-span-3">
+        <h3 className="font-k-display text-base text-[#141110]">Repository Context</h3>
         <div>
-          <div className="mb-2 font-mono-code text-[11px] text-[#6B5460]">ACTIVE MODULES</div>
+          <div className="mb-2 font-mono-code text-[11px] text-[#141110]/60">ACTIVE MODULES</div>
           <div className="space-y-1.5">
             {repo.dependencies.modules.slice(0, 5).map(m => (
               <button
                 key={m.id}
                 type="button"
                 onClick={() => onNavigateCitation({ type: 'module', id: m.id, label: m.name })}
-                className="w-full truncate rounded-lg bg-[#FFF7F9] px-2.5 py-2 text-left font-mono-code text-xs text-[#0284C7] hover:bg-[#FCE4EC]"
+                className="w-full truncate rounded-lg border border-[#141110]/12 bg-[#faf3e4]/80 px-2.5 py-2 text-left font-mono-code text-xs font-semibold text-[#141110] hover:bg-[#8fc6e8]/45"
               >
                 {m.name}
               </button>
@@ -360,17 +361,17 @@ export function ChatView({
           </div>
         </div>
         <div>
-          <div className="mb-2 font-mono-code text-[11px] text-[#6B5460]">RECENT COMMITS</div>
+          <div className="mb-2 font-mono-code text-[11px] text-[#141110]/60">RECENT COMMITS</div>
           <div className="space-y-1.5">
             {repo.commits.slice(0, 5).map(c => (
               <button
                 key={c.hash}
                 type="button"
                 onClick={() => onNavigateCitation({ type: 'commit', id: c.hash, label: c.shortHash })}
-                className="w-full truncate rounded-lg bg-[#FFF7F9] px-2.5 py-2 text-left text-xs hover:bg-[#FCE4EC]"
+                className="w-full truncate rounded-lg border border-[#141110]/12 bg-[#faf3e4]/80 px-2.5 py-2 text-left text-xs hover:bg-[#ffd46e]/45"
               >
-                <span className="font-mono-code font-semibold text-[#DB2777]">{c.shortHash}</span>{' '}
-                <span className="text-[#6B5460]">{c.subject}</span>
+                <span className="font-mono-code font-semibold text-[#ef4a23]">{c.shortHash}</span>{' '}
+                <span className="text-[#141110]/75">{c.subject}</span>
               </button>
             ))}
           </div>
