@@ -80,8 +80,8 @@ export function SettingsView({
           tone="info"
           title="Security & AI Grounding"
           message={
-            health?.aiMode !== 'deterministic' && health
-              ? `Configured LLM provider (${health.geminiModel}) runs securely on the backend. Repository data is treated as untrusted data.`
+            health && health.aiMode !== 'deterministic'
+              ? `Configured LLM provider (${health.aiProvider || health.aiMode} · ${health.llmModel || health.geminiModel}) runs securely on the backend. Repository data is treated as untrusted data.`
               : 'No external LLM API key is configured on the backend; Deterministic Search fallback is active with zero external API keys exposed.'
           }
         />

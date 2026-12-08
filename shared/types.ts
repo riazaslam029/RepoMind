@@ -1,4 +1,4 @@
-export type AIMode = 'gemini' | 'deterministic';
+export type AIMode = 'gemini' | 'llm' | 'deterministic';
 
 export interface AnalysisLimits {
   maxCommitsPerBranch: number;
@@ -312,6 +312,8 @@ export interface HealthResponse {
   status: 'ok';
   gitVersion: string;
   aiMode: AIMode;
+  aiProvider: string;
+  llmModel: string;
   geminiModel: string;
   limits: AnalysisLimits;
   cachedRepos: number;

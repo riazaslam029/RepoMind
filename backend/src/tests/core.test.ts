@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateGitHubUrl, UrlValidationError } from '../utils/urlValidator.js';
 import { deriveModuleId } from '../services/dependencyAnalyzer.js';
+import { getResolvedLlmConfig } from '../config.js';
 
 test('validateGitHubUrl accepts valid public GitHub URLs and /tree/branch', () => {
   const basic = validateGitHubUrl('https://github.com/JosephDoUrden/Book-Store-Project');
@@ -17,6 +18,7 @@ test('validateGitHubUrl accepts valid public GitHub URLs and /tree/branch', () =
 
 test('validateGitHubUrl rejects non-HTTPS, non-GitHub, SSRF, credentials, and injection attempts', () => {
   const badInputs = [
+    '',
     'http://github.com/owner/repo',
     'file:///etc/passwd',
     'ssh://git@github.com/owner/repo.git',
@@ -26,6 +28,7 @@ test('validateGitHubUrl rejects non-HTTPS, non-GitHub, SSRF, credentials, and in
     'https://github.com/owner/../etc',
     'https://github.com/owner/repo;rm -rf /',
     'https://github.com/onlyowner',
+    'https://github.com/owner/repo/blob/main/README.md',
   ];
 
   for (const input of badInputs) {
@@ -38,4 +41,10 @@ test('deriveModuleId groups files into logical modules cleanly', () => {
   assert.equal(deriveModuleId('server/routes/books.js'), 'server/routes');
   assert.equal(deriveModuleId('client/src/pages/CatalogPage.jsx'), 'client/src/pages');
   assert.equal(deriveModuleId('packages/jstack/src/io.ts'), 'packages/jstack');
+});
+
+test('getResolvedLlmConfig returns a valid provider configuration', () => {
+  const resolved = getResolvedLlmConfig();
+  assert.ok(['gemini', 'openai-compatible', 'anthropic', 'deterministic'].includes(resolved.provider));
+  assert.equal(typeof resolved.model, 'string');
 });

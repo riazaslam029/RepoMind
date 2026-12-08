@@ -76,20 +76,21 @@ export function CardHeader({
 }
 
 export function ModeBadge({ mode, model }: { mode: AIMode; model?: string }) {
-  if (mode === 'gemini') {
+  if (mode === 'gemini' || mode === 'llm') {
+    const label = mode === 'gemini' ? 'Gemini AI' : `LLM (${model || 'configured'})`;
     return (
       <span
-        title={`Generated using Google Gemini (${model || 'configured model'})`}
+        title={`Generated using configured backend LLM (${model || 'configured model'})`}
         className="inline-flex items-center gap-1.5 rounded-full border border-[#141110]/20 bg-[#ffd46e] px-2.5 py-0.5 font-mono-code text-[11px] font-semibold text-[#141110]"
       >
         <Sparkles className="h-3 w-3 text-[#ef4a23]" />
-        Gemini AI
+        {label}
       </span>
     );
   }
   return (
     <span
-      title="Deterministic analysis & search from real Git data (Gemini API key unavailable or unused)"
+      title="Deterministic analysis & search from real Git data (no external LLM key configured or reachable)"
       className="inline-flex items-center gap-1.5 rounded-full border border-[#141110]/20 bg-[#8fc6e8]/45 px-2.5 py-0.5 font-mono-code text-[11px] font-semibold text-[#141110]"
     >
       <Cpu className="h-3 w-3" />

@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { config, isGeminiConfigured } from '../config.js';
+import { getResolvedLlmConfig, isLlmConfigured } from '../config.js';
 import {
   getCachedCommitExplanation,
   resolveRepoFilePath,
@@ -27,34 +27,86 @@ STRICT RULES:
 4. If the provided repository evidence is insufficient to answer a question, clearly state that the repository does not contain enough information.
 5. Cite real commit short hashes and file paths from the provided evidence.`;
 
-async function callGeminiJson<T>(prompt: string): Promise<{ data: T | null; model?: string; error?: string }> {
-  if (!isGeminiConfigured()) {
-    return { data: null, error: 'GEMINI_API_KEY not configured' };
+function extractJsonPayload<T>(rawText: string): T {
+  const cleaned = rawText
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  return JSON.parse(cleaned) as T;
+}
+
+async function callLlmJson<T>(
+  prompt: string
+): Promise<{ data: T | null; mode: AIMode; model?: string; error?: string }> {
+  const llm = getResolvedLlmConfig();
+  if (llm.provider === 'deterministic') {
+    return { data: null, mode: 'deterministic', error: 'No LLM API key configured' };
   }
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.geminiModel)}:generateContent`;
   const maxAttempts = 2;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 25_000);
     try {
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': config.geminiApiKey,
-        },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM_SAFETY_RULES }] },
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.2,
-            responseMimeType: 'application/json',
+      let res: Response;
+      if (llm.provider === 'gemini') {
+        const endpoint = `${llm.baseUrl}/models/${encodeURIComponent(llm.model)}:generateContent`;
+        res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': llm.apiKey,
           },
-        }),
-        signal: controller.signal,
-      });
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: SYSTEM_SAFETY_RULES }] },
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.2,
+              responseMimeType: 'application/json',
+            },
+          }),
+          signal: controller.signal,
+        });
+      } else if (llm.provider === 'anthropic') {
+        const endpoint = `${llm.baseUrl}/messages`;
+        res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': llm.apiKey,
+            'anthropic-version': '2023-06-01',
+          },
+          body: JSON.stringify({
+            model: llm.model,
+            max_tokens: 1600,
+            temperature: 0.2,
+            system: SYSTEM_SAFETY_RULES,
+            messages: [{ role: 'user', content: prompt }],
+          }),
+          signal: controller.signal,
+        });
+      } else {
+        const endpoint = `${llm.baseUrl}/chat/completions`;
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+        if (llm.apiKey) headers['Authorization'] = `Bearer ${llm.apiKey}`;
+        res = await fetch(endpoint, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            model: llm.model,
+            temperature: 0.2,
+            response_format: { type: 'json_object' },
+            messages: [
+              { role: 'system', content: SYSTEM_SAFETY_RULES },
+              { role: 'user', content: prompt },
+            ],
+          }),
+          signal: controller.signal,
+        });
+      }
+
       clearTimeout(timer);
 
       if (res.status === 429 || res.status >= 500) {
@@ -62,30 +114,51 @@ async function callGeminiJson<T>(prompt: string): Promise<{ data: T | null; mode
           await new Promise(r => setTimeout(r, 800 * attempt));
           continue;
         }
-        return { data: null, error: `Gemini API HTTP ${res.status}` };
+        return { data: null, mode: 'deterministic', error: `${llm.provider} API HTTP ${res.status}` };
       }
 
       if (!res.ok) {
-        return { data: null, error: `Gemini API HTTP ${res.status}` };
+        return { data: null, mode: 'deterministic', error: `${llm.provider} API HTTP ${res.status}` };
       }
 
-      const json = (await res.json()) as {
-        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-      };
-      const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!rawText) return { data: null, error: 'Empty Gemini response' };
+      let rawText: string | undefined;
+      if (llm.provider === 'gemini') {
+        const json = (await res.json()) as {
+          candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+        };
+        rawText = json.candidates?.[0]?.content?.parts?.[0]?.text;
+      } else if (llm.provider === 'anthropic') {
+        const json = (await res.json()) as {
+          content?: Array<{ type?: string; text?: string }>;
+        };
+        rawText = json.content?.find(c => c.type === 'text' || typeof c.text === 'string')?.text;
+      } else {
+        const json = (await res.json()) as {
+          choices?: Array<{ message?: { content?: string } }>;
+        };
+        rawText = json.choices?.[0]?.message?.content;
+      }
 
-      const parsed = JSON.parse(rawText) as T;
-      return { data: parsed, model: config.geminiModel };
+      if (!rawText) {
+        return { data: null, mode: 'deterministic', error: `Empty ${llm.provider} response` };
+      }
+
+      const parsed = extractJsonPayload<T>(rawText);
+      const mode: AIMode = llm.provider === 'gemini' ? 'gemini' : 'llm';
+      return { data: parsed, mode, model: llm.model };
     } catch (err) {
       clearTimeout(timer);
       if (attempt >= maxAttempts) {
-        return { data: null, error: err instanceof Error ? err.message : 'Gemini request failed' };
+        return {
+          data: null,
+          mode: 'deterministic',
+          error: err instanceof Error ? err.message : `${llm.provider} request failed`,
+        };
       }
     }
   }
 
-  return { data: null, error: 'Gemini request exhausted' };
+  return { data: null, mode: 'deterministic', error: 'LLM request exhausted' };
 }
 
 function inferFileRole(filePath: string): string {
@@ -194,13 +267,15 @@ export async function explainCommit(
   repo: RepositoryAnalysis,
   detail: CommitDetailResponse
 ): Promise<CommitExplanation> {
-  const modeKey: AIMode = isGeminiConfigured() ? 'gemini' : 'deterministic';
-  const cacheKey = `${detail.commit.hash}:${modeKey}`;
+  const llm = getResolvedLlmConfig();
+  const modeKey: AIMode =
+    llm.provider === 'gemini' ? 'gemini' : llm.provider === 'deterministic' ? 'deterministic' : 'llm';
+  const cacheKey = `${detail.commit.hash}:${llm.provider}:${modeKey}`;
   const cached = await getCachedCommitExplanation(repo.id, cacheKey);
   if (cached) return cached;
 
   const base = deterministicCommitExplanation(repo, detail);
-  if (!isGeminiConfigured()) {
+  if (!isLlmConfigured()) {
     await saveCachedCommitExplanation(repo.id, cacheKey, base);
     return base;
   }
@@ -233,7 +308,7 @@ Diffs (partial if large):
 ${diffSnippet}
 </untrusted_repo_data>`;
 
-  const aiRes = await callGeminiJson<{
+  const aiRes = await callLlmJson<{
     whatChanged?: string;
     whyChanged?: string;
     whyExplicitlyStated?: boolean;
@@ -248,7 +323,7 @@ ${diffSnippet}
 
   const enriched: CommitExplanation = {
     ...base,
-    mode: 'gemini',
+    mode: aiRes.mode,
     model: aiRes.model,
     whatChanged: aiRes.data.whatChanged || base.whatChanged,
     whyChanged: aiRes.data.whyChanged || base.whyChanged,
@@ -331,7 +406,7 @@ export async function summarizeCommitRange(
   let mode: AIMode = 'deterministic';
   let model: string | undefined;
 
-  if (isGeminiConfigured()) {
+  if (isLlmConfigured()) {
     const prompt = `Summarize the commit range below grounded strictly in the provided commits and file changes. Return JSON:
 { "featureEvolution": string, "bugFixSummary": string }
 
@@ -341,9 +416,9 @@ Range commits (${analyzed.length} analyzed of ${slice.length}):
 ${analyzed.map(c => `- ${c.shortHash} [${c.primaryBranch}] (${c.authorName}, ${c.date}): ${c.subject} | files: ${c.files.slice(0, 6).map(f => f.path).join(', ')}`).join('\n')}
 </untrusted_repo_data>`;
 
-    const aiRes = await callGeminiJson<{ featureEvolution?: string; bugFixSummary?: string }>(prompt);
+    const aiRes = await callLlmJson<{ featureEvolution?: string; bugFixSummary?: string }>(prompt);
     if (aiRes.data) {
-      mode = 'gemini';
+      mode = aiRes.mode;
       model = aiRes.model;
       if (aiRes.data.featureEvolution) featureEvolution = aiRes.data.featureEvolution;
       if (aiRes.data.bugFixSummary) bugFixSummary = aiRes.data.bugFixSummary;
@@ -392,7 +467,7 @@ export async function explainModuleWithAI(
   repo: RepositoryAnalysis,
   mod: ModuleNode
 ): Promise<{ explanation: string; mode: AIMode }> {
-  if (!isGeminiConfigured()) {
+  if (!isLlmConfigured()) {
     return { explanation: mod.responsibility, mode: 'deterministic' };
   }
 
@@ -418,9 +493,9 @@ Source Snippets:
 ${snippets.join('\n---\n')}
 </untrusted_repo_data>`;
 
-  const aiRes = await callGeminiJson<{ explanation?: string }>(prompt);
+  const aiRes = await callLlmJson<{ explanation?: string }>(prompt);
   if (aiRes.data?.explanation) {
-    return { explanation: aiRes.data.explanation, mode: 'gemini' };
+    return { explanation: aiRes.data.explanation, mode: aiRes.mode };
   }
   return { explanation: mod.responsibility, mode: 'deterministic' };
 }
@@ -429,7 +504,7 @@ export async function enrichImpactWithAI(
   repo: RepositoryAnalysis,
   impact: ImpactAnalysis
 ): Promise<ImpactAnalysis> {
-  if (!isGeminiConfigured()) return impact;
+  if (!isLlmConfigured()) return impact;
 
   const prompt = `Explain potential change impact for "${impact.target}" based strictly on the static dependency data and commit history below. Never claim breakage is guaranteed. Return JSON: { "explanation": string }
 
@@ -441,11 +516,11 @@ Co-changed files: ${impact.cochangeFiles.map(c => `${c.file} (${c.percentage}%)`
 Recent commits touching target: ${impact.relevantCommits.slice(0, 5).map(c => `${c.shortHash}: ${c.subject}`).join('; ') || 'None'}
 </untrusted_repo_data>`;
 
-  const aiRes = await callGeminiJson<{ explanation?: string }>(prompt);
+  const aiRes = await callLlmJson<{ explanation?: string }>(prompt);
   if (aiRes.data?.explanation) {
     return {
       ...impact,
-      mode: 'gemini',
+      mode: aiRes.mode,
       explanation: aiRes.data.explanation,
     };
   }
@@ -619,8 +694,8 @@ export async function answerRepositoryQuestion(
     };
   }
 
-  // If Gemini is configured, ask Gemini with strictly grounded retrieved context
-  if (isGeminiConfigured()) {
+  // If an LLM provider is configured, ask it with strictly grounded retrieved context
+  if (isLlmConfigured()) {
     const selectedCommit = scope.commitHash
       ? repo.commits.find(c => c.hash === scope.commitHash || c.shortHash === scope.commitHash)
       : undefined;
@@ -656,7 +731,7 @@ Question: ${question}
 ${contextBlock}
 </untrusted_repo_data>`;
 
-    const aiRes = await callGeminiJson<{
+    const aiRes = await callLlmJson<{
       answer?: string;
       insufficientEvidence?: boolean;
       evidenceSummary?: string;
@@ -665,7 +740,7 @@ ${contextBlock}
     if (aiRes.data?.answer) {
       return {
         answer: aiRes.data.answer,
-        mode: 'gemini',
+        mode: aiRes.mode,
         model: aiRes.model,
         evidenceSummary:
           aiRes.data.evidenceSummary ||
@@ -737,7 +812,7 @@ ${contextBlock}
   return {
     answer,
     mode: 'deterministic',
-    evidenceSummary: `Deterministic retrieval matched ${topCommits.length} commit(s), ${topModules.length} module(s), and ${fileHits.length} file snippet(s). Generative AI (Gemini) is not active.`,
+    evidenceSummary: `Deterministic retrieval matched ${topCommits.length} commit(s), ${topModules.length} module(s), and ${fileHits.length} file snippet(s). External LLM provider is not active.`,
     insufficientEvidence,
     citations,
   };

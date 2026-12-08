@@ -1,6 +1,6 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import cors from 'cors';
-import { config, isGeminiConfigured } from './config.js';
+import { config, getResolvedLlmConfig, isLlmConfigured } from './config.js';
 import { safeExecFile } from './utils/safeExec.js';
 import { ensureDataDirs, listCachedRepositories } from './services/repoCache.js';
 import { repoRouter } from './routes/repositories.js';
@@ -46,11 +46,14 @@ app.get('/health', async (_req: Request, res: Response) => {
     gitVersion = 'unavailable';
   }
   const cached = await listCachedRepositories().catch(() => []);
+  const llm = getResolvedLlmConfig();
   const payload: HealthResponse = {
     status: 'ok',
     gitVersion,
-    aiMode: isGeminiConfigured() ? 'gemini' : 'deterministic',
-    geminiModel: config.geminiModel,
+    aiMode: llm.provider === 'gemini' ? 'gemini' : llm.provider === 'deterministic' ? 'deterministic' : 'llm',
+    aiProvider: llm.provider,
+    llmModel: llm.model,
+    geminiModel: llm.model,
     limits: config.limits,
     cachedRepos: cached.length,
   };
@@ -67,7 +70,8 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
 await ensureDataDirs();
 
 app.listen(config.port, () => {
+  const llm = getResolvedLlmConfig();
   console.log(
-    `RepoMind backend listening on http://localhost:${config.port} (AI mode: ${isGeminiConfigured() ? `Gemini (${config.geminiModel})` : 'Deterministic fallback'})`
+    `RepoMind backend listening on http://localhost:${config.port} (AI mode: ${isLlmConfigured() ? `${llm.provider} / ${llm.model}` : 'Deterministic fallback'})`
   );
 });

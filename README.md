@@ -1,8 +1,6 @@
 # RepoMind — AI-Powered GitHub Repository Intelligence & Developer Onboarding Platform
 
-**RepoMind** transforms any public GitHub repository into an interactive engineering intelligence workspace using **real Git history**, **AST/static source dependency analysis**, **evidence-grounded AI explanations (Google Gemini with deterministic local fallback)**, and **onboarding & impact analytics**.
-
-> Note: The original standalone HTML prototype (`gitflock_rasathon_1_0_git_history_explorer.html`) is preserved in the repository root; its visual interaction patterns and workflows were migrated and expanded into the full-stack React + TypeScript + Express RepoMind platform.
+**RepoMind** transforms any public GitHub repository into an interactive engineering intelligence workspace using **real Git history**, **AST/static source dependency analysis**, **provider-agnostic evidence-grounded AI explanations (Gemini, OpenAI-compatible, or Anthropic endpoints with deterministic local fallback)**, and **onboarding & impact analytics**.
 
 ---
 
@@ -37,9 +35,9 @@
    - Supports repository-wide auto-search (without needing a preselected commit or module) as well as Commit-scoped and Module-scoped queries.
    - Returns **clickable evidence citations** (commits, modules, and `file:line` references) that jump directly to the corresponding view or source line.
    - Admits when the repository lacks evidence or rationale.
-   - **Two Modes**:
-     - **Mode A (Gemini AI)**: Uses Google Gemini via backend `GEMINI_API_KEY` with retrieval-augmented grounding and prompt-injection isolation (`<untrusted_repo_data>`).
-     - **Mode B (Deterministic Fallback)**: Works completely offline/without an API key using local search across commits, code snippets, and dependency graphs — clearly labeled `Deterministic Search` (never pretending to be Gemini).
+   - **Two Modes (Provider-Agnostic)**:
+     - **Mode A (External LLM Provider)**: Supports **Google Gemini**, **OpenAI-compatible** (`https://api.openai.com/v1`, OpenRouter, Groq, Ollama, etc.), and **Anthropic** endpoints via backend environment variables (`LLM_PROVIDER`, `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`, or backward-compatible `GEMINI_API_KEY`) with retrieval-augmented grounding and prompt-injection isolation (`<untrusted_repo_data>`).
+     - **Mode B (Deterministic Fallback)**: Works completely offline/without an API key using local search across commits, code snippets, and dependency graphs — clearly labeled `Deterministic Search` (never pretending to be an external LLM).
 
 ### Differentiating Features
 6. **Smart Developer Onboarding Navigator**: Dynamically generates a step-by-step learning path from repository docs, configs, entry points, topologically ordered modules, churn hotspots, and tests, with persistent completion tracking and one-click AI questions.
@@ -77,8 +75,8 @@
    ```bash
    cp .env.example .env
    ```
-   - To enable **Gemini AI Mode**, set `GEMINI_API_KEY=your_key_here` in `.env`.
-   - Leave `GEMINI_API_KEY=` empty to run in **Deterministic Fallback Mode** (no API key required).
+   - Configure `LLM_PROVIDER` (`auto` | `gemini` | `openai-compatible` | `anthropic` | `deterministic`), `LLM_API_KEY`, `LLM_BASE_URL` (optional), and `LLM_MODEL` in `.env` — or simply set `GEMINI_API_KEY` / `OPENAI_API_KEY` / `ANTHROPIC_API_KEY`.
+   - Leave all API keys empty to run in **Deterministic Fallback Mode** (no API key required).
 
 3. **Start both Backend and Frontend** in development mode:
    ```bash
@@ -104,7 +102,7 @@
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| `GET` | `/health` | Health status, Git version, AI mode (`gemini` \| `deterministic`), active limits |
+| `GET` | `/health` | Health status, Git version, AI mode (`gemini` \| `llm` \| `deterministic`), provider & model, active limits |
 | `GET` | `/api/repositories` | List locally cached analyzed repositories |
 | `POST` | `/api/repositories/analyze` | Validate URL and start repository analysis (`{ repoUrl, forceRefresh? }`) |
 | `GET` | `/api/repositories/jobs/:jobId` | Poll analysis job progress |
