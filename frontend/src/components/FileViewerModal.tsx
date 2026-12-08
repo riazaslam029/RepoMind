@@ -50,21 +50,21 @@ export function FileViewerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F161B]/35 p-4 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="flex max-h-[86vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-700 bg-navy-900 shadow-2xl"
+        className="flex max-h-[86vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#BE185D]/20 bg-[#FFFFFF] shadow-2xl"
         onClick={e => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
+        <div className="flex items-center justify-between border-b border-[#BE185D]/12 bg-[#FDF0F4] px-5 py-3.5">
           <div className="flex items-center gap-2.5 min-w-0">
-            <FileCode className="h-4 w-4 shrink-0 text-electric-400" />
-            <span className="truncate font-mono text-xs font-semibold text-slate-100">{filePath}</span>
+            <FileCode className="h-4 w-4 shrink-0 text-[#DB2777]" />
+            <span className="truncate font-mono-code text-xs font-semibold text-[#1F161B]">{filePath}</span>
             {highlightLine && (
-              <span className="rounded bg-violet-500/20 px-2 py-0.5 font-mono text-[11px] text-violet-300">
+              <span className="rounded bg-[#EDE9FE] px-2 py-0.5 font-mono-code text-[11px] text-[#7C3AED]">
                 Line {highlightLine}
               </span>
             )}
@@ -77,15 +77,15 @@ export function FileViewerModal({
                 setCopied(true);
                 setTimeout(() => setCopied(false), 1500);
               }}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-300 hover:border-slate-500"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#BE185D]/20 bg-[#FFFFFF] px-2.5 py-1 text-xs text-[#6B5460] hover:text-[#1F161B]"
             >
-              {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? <Check className="h-3.5 w-3.5 text-[#059669]" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? 'Copied' : 'Copy Path'}
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+              className="rounded-lg p-1.5 text-[#6B5460] hover:bg-[#FCE4EC] hover:text-[#1F161B]"
               aria-label="Close file viewer"
             >
               <X className="h-4 w-4" />
@@ -93,7 +93,7 @@ export function FileViewerModal({
           </div>
         </div>
 
-        <div className="flex-1 overflow-auto bg-navy-950 p-4 font-mono text-xs leading-relaxed">
+        <div className="flex-1 overflow-auto bg-[#FFF7F9] p-4 font-mono-code text-xs leading-relaxed">
           {loading && (
             <div className="space-y-2">
               <Skeleton className="h-4 w-3/4" />
@@ -101,11 +101,15 @@ export function FileViewerModal({
               <Skeleton className="h-4 w-5/6" />
             </div>
           )}
-          {error && <div className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-red-200">{error}</div>}
+          {error && (
+            <div className="rounded-lg border border-[#E11D48]/30 bg-[#FFF1F2] p-3 text-[#9F1239]">
+              {error}
+            </div>
+          )}
           {!loading && !error && (
             <>
               {truncated && (
-                <div className="mb-3 rounded border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-[11px] text-amber-200">
+                <div className="mb-3 rounded border border-[#D97706]/30 bg-[#FFFBEB] px-3 py-1.5 text-[11px] text-[#92400E]">
                   Large file truncated at 60 KB for browser preview.
                 </div>
               )}
@@ -115,9 +119,9 @@ export function FileViewerModal({
                     const lineNum = i + 1;
                     const isHighlighted = highlightLine === lineNum;
                     return (
-                      <tr key={lineNum} className={isHighlighted ? 'bg-violet-500/20' : 'hover:bg-slate-900/60'}>
-                        <td className="w-12 select-none pr-4 text-right text-slate-600">{lineNum}</td>
-                        <td className="whitespace-pre text-slate-200">{line || ' '}</td>
+                      <tr key={lineNum} className={isHighlighted ? 'bg-[#FCE4EC]' : 'hover:bg-[#FDF0F4]'}>
+                        <td className="w-12 select-none pr-4 text-right text-[#6B5460]/60">{lineNum}</td>
+                        <td className="whitespace-pre text-[#1F161B]">{line || ' '}</td>
                       </tr>
                     );
                   })}
