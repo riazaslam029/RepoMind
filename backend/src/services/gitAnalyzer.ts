@@ -87,7 +87,7 @@ async function getDirSizeMb(dir: string): Promise<number> {
       if (entry.isDirectory()) {
         await walk(full);
       } else {
-        const st = await fs.stat(full);
+        const st = await fs.lstat(full);
         bytes += st.size;
       }
     }
@@ -133,7 +133,7 @@ async function listTrackedFiles(repoPath: string): Promise<{ files: string[]; la
     const lang = detectLanguageFromPath(rel);
     let size = 0;
     try {
-      const st = await fs.stat(path.join(repoPath, rel));
+      const st = await fs.lstat(path.join(repoPath, rel));
       size = st.size;
     } catch {
       size = 0;

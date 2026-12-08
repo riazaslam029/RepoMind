@@ -133,12 +133,35 @@ export async function saveCachedCommitExplanation(
 /**
  * Safely resolves a relative repository path inside a cloned repo without allowing traversal.
  */
-export function resolveRepoFilePath(repoId: string, relativePath: string): string {
-  const repoRoot = getRepoClonePath(repoId);
+export async function resolvePathWithinRoot(rootPath: string, relativePath: string): Promise<string> {
+  const repoRoot = path.resolve(rootPath);
   const cleaned = relativePath.replace(/\\/g, '/').replace(/^\/+/, '');
   const full = path.resolve(repoRoot, cleaned);
-  if (full !== repoRoot && !full.startsWith(repoRoot + path.sep)) {
+  const relativeToRepo = path.relative(repoRoot, full);
+  if (
+    relativeToRepo === '..' ||
+    relativeToRepo.startsWith(`..${path.sep}`) ||
+    path.isAbsolute(relativeToRepo)
+  ) {
     throw new Error('Unsafe file path rejected');
   }
-  return full;
+
+  const [realRepoRoot, realFilePath] = await Promise.all([
+    fs.realpath(repoRoot),
+    fs.realpath(full),
+  ]);
+  const realRelativeToRepo = path.relative(realRepoRoot, realFilePath);
+  if (
+    realRelativeToRepo === '..' ||
+    realRelativeToRepo.startsWith(`..${path.sep}`) ||
+    path.isAbsolute(realRelativeToRepo)
+  ) {
+    throw new Error('Repository symlink escapes the clone');
+  }
+
+  return realFilePath;
+}
+
+export async function resolveRepoFilePath(repoId: string, relativePath: string): Promise<string> {
+  return resolvePathWithinRoot(getRepoClonePath(repoId), relativePath);
 }

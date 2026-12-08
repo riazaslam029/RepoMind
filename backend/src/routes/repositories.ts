@@ -362,7 +362,7 @@ repoRouter.get('/:id/files/content', async (req: Request, res: Response) => {
     return;
   }
   try {
-    const full = resolveRepoFilePath(repo.id, relPath);
+    const full = await resolveRepoFilePath(repo.id, relPath);
     const stat = await fs.stat(full);
     if (stat.size > 200_000) {
       const content = await fs.readFile(full, 'utf8');

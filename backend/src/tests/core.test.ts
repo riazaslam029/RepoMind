@@ -1,8 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs/promises';
+import path from 'node:path';
 import { validateGitHubUrl, UrlValidationError } from '../utils/urlValidator.js';
 import { deriveModuleId } from '../services/dependencyAnalyzer.js';
 import { getResolvedLlmConfig } from '../config.js';
+import { getRepoClonePath, resolveRepoFilePath } from '../services/repoCache.js';
 
 test('validateGitHubUrl accepts valid public GitHub URLs and /tree/branch', () => {
   const basic = validateGitHubUrl('https://github.com/JosephDoUrden/Book-Store-Project');
@@ -47,4 +51,47 @@ test('getResolvedLlmConfig returns a valid provider configuration', () => {
   const resolved = getResolvedLlmConfig();
   assert.ok(['gemini', 'openai-compatible', 'anthropic', 'deterministic'].includes(resolved.provider));
   assert.equal(typeof resolved.model, 'string');
+});
+
+test('resolveRepoFilePath allows in-repository files and rejects traversal and escaping symlinks', async t => {
+  const suffix = crypto.randomUUID();
+  const repoId = `path-test-${suffix}`;
+  const outsideId = `path-test-outside-${suffix}`;
+  const repoPath = getRepoClonePath(repoId);
+  const outsidePath = getRepoClonePath(outsideId);
+
+  try {
+    await fs.mkdir(repoPath, { recursive: true });
+    await fs.mkdir(outsidePath, { recursive: true });
+    const insideFile = path.join(repoPath, 'README.md');
+    const outsideFile = path.join(outsidePath, 'secret.txt');
+    await fs.writeFile(insideFile, 'repository content');
+    await fs.writeFile(outsideFile, 'outside content');
+
+    assert.equal(await resolveRepoFilePath(repoId, 'README.md'), await fs.realpath(insideFile));
+    await assert.rejects(resolveRepoFilePath(repoId, '../outside/secret.txt'), /Unsafe file path rejected/);
+
+    try {
+      await fs.symlink(
+        outsidePath,
+        path.join(repoPath, 'external-link'),
+        process.platform === 'win32' ? 'junction' : 'dir'
+      );
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code === 'EPERM' || code === 'EACCES' || code === 'ENOSYS') {
+        t.skip('This environment does not permit creating symbolic links');
+        return;
+      }
+      throw error;
+    }
+
+    await assert.rejects(
+      resolveRepoFilePath(repoId, 'external-link/secret.txt'),
+      /Repository symlink escapes the clone/
+    );
+  } finally {
+    await fs.rm(repoPath, { recursive: true, force: true });
+    await fs.rm(outsidePath, { recursive: true, force: true });
+  }
 });

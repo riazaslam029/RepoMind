@@ -474,7 +474,7 @@ export async function explainModuleWithAI(
   const snippets: string[] = [];
   for (const relPath of mod.files.slice(0, 3)) {
     try {
-      const full = resolveRepoFilePath(repo.id, relPath);
+      const full = await resolveRepoFilePath(repo.id, relPath);
       const raw = await fs.readFile(full, 'utf8');
       snippets.push(`FILE: ${relPath}\n${raw.slice(0, 1500)}`);
     } catch {
@@ -565,7 +565,7 @@ async function searchFileSnippets(
     const ext = path.posix.extname(relPath).toLowerCase();
     if (['.png', '.jpg', '.jpeg', '.gif', '.svg', '.ico', '.lock', '.woff', '.woff2'].includes(ext)) continue;
     try {
-      const full = resolveRepoFilePath(repo.id, relPath);
+      const full = await resolveRepoFilePath(repo.id, relPath);
       const st = await fs.stat(full);
       if (st.size > 150_000) continue;
       const content = await fs.readFile(full, 'utf8');

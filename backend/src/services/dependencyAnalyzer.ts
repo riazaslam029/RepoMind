@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import ts from 'typescript';
+import { resolvePathWithinRoot } from './repoCache.js';
 import type {
   DependencyEdge,
   DependencyGraph,
@@ -11,6 +12,17 @@ import type {
 const JS_TS_EXTS = new Set(['.js', '.jsx', '.mjs', '.cjs', '.ts', '.tsx', '.mts', '.cts']);
 const PY_EXTS = new Set(['.py']);
 const JAVA_EXTS = new Set(['.java']);
+
+async function readRepositoryFile(
+  repoRoot: string,
+  relativePath: string,
+  maxBytes = Number.POSITIVE_INFINITY
+): Promise<string | null> {
+  const fullPath = await resolvePathWithinRoot(repoRoot, relativePath);
+  const stat = await fs.stat(fullPath);
+  if (stat.size > maxBytes) return null;
+  return fs.readFile(fullPath, 'utf8');
+}
 
 export function detectLanguageFromPath(filePath: string): string {
   const ext = path.extname(filePath).toLowerCase();
@@ -366,10 +378,12 @@ export async function analyzeDependencies(
   for (const file of allFiles) {
     if (path.posix.basename(file) === 'package.json') {
       try {
-        const raw = await fs.readFile(path.join(repoRoot, file), 'utf8');
-        const pkg = JSON.parse(raw) as { name?: string };
-        if (pkg.name) {
-          packageMap.set(pkg.name, path.posix.dirname(file));
+        const raw = await readRepositoryFile(repoRoot, file);
+        if (raw !== null) {
+          const pkg = JSON.parse(raw) as { name?: string };
+          if (pkg.name) {
+            packageMap.set(pkg.name, path.posix.dirname(file));
+          }
         }
       } catch {
         // ignore invalid package.json
@@ -385,13 +399,15 @@ export async function analyzeDependencies(
   for (const file of allFiles) {
     if (JAVA_EXTS.has(path.posix.extname(file).toLowerCase())) {
       try {
-        const content = await fs.readFile(path.join(repoRoot, file), 'utf8');
-        const { packageName, imports } = extractJavaImports(content);
-        javaParsed.set(file, imports);
-        const className = path.posix.basename(file, '.java');
-        if (packageName) {
-          javaClassToFile.set(`${packageName}.${className}`, file);
-          if (!javaPackageToFile.has(packageName)) javaPackageToFile.set(packageName, file);
+        const content = await readRepositoryFile(repoRoot, file);
+        if (content !== null) {
+          const { packageName, imports } = extractJavaImports(content);
+          javaParsed.set(file, imports);
+          const className = path.posix.basename(file, '.java');
+          if (packageName) {
+            javaClassToFile.set(`${packageName}.${className}`, file);
+            if (!javaPackageToFile.has(packageName)) javaPackageToFile.set(packageName, file);
+          }
         }
       } catch {
         // ignore unreadable
@@ -449,9 +465,8 @@ export async function analyzeDependencies(
       isSupported = true;
       supportedLangsFound.add(ext.includes('ts') ? 'TypeScript' : 'JavaScript');
       try {
-        const stat = await fs.stat(path.join(repoRoot, file));
-        if (stat.size <= 512 * 1024) {
-          const content = await fs.readFile(path.join(repoRoot, file), 'utf8');
+        const content = await readRepositoryFile(repoRoot, file, 512 * 1024);
+        if (content !== null) {
           rawImports = extractJsTsImports(file, content);
         }
       } catch {
@@ -461,9 +476,8 @@ export async function analyzeDependencies(
       isSupported = true;
       supportedLangsFound.add('Python');
       try {
-        const stat = await fs.stat(path.join(repoRoot, file));
-        if (stat.size <= 512 * 1024) {
-          const content = await fs.readFile(path.join(repoRoot, file), 'utf8');
+        const content = await readRepositoryFile(repoRoot, file, 512 * 1024);
+        if (content !== null) {
           rawImports = extractPythonImports(content);
         }
       } catch {
