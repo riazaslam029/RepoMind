@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Compass, FileCode2, Boxes, Sparkles } from 'lucide-react';
+import { Check, FileCode } from 'lucide-react';
 import { api } from '../lib/api.ts';
-import { Card, CardHeader, ModeBadge, Skeleton } from '../components/ui.tsx';
+import { ModeBadge, Skeleton } from '../components/ui.tsx';
 import type { OnboardingPath, RepositoryAnalysis } from '../../../shared/types.ts';
 
 export function OnboardingView({
@@ -17,12 +17,14 @@ export function OnboardingView({
 }) {
   const [data, setData] = useState<OnboardingPath | null>(null);
   const [loading, setLoading] = useState(true);
-  const [completed, setCompleted] = useState<Set<string>>(() => {
+  const [completed, setCompleted] = useState<Record<string, boolean>>(() => {
     try {
       const saved = localStorage.getItem(`repomind_onboard_${repo.id}`);
-      return saved ? new Set(JSON.parse(saved) as string[]) : new Set();
+      if (!saved) return {};
+      const arr = JSON.parse(saved) as string[];
+      return Object.fromEntries(arr.map(id => [id, true]));
     } catch {
-      return new Set();
+      return {};
     }
   });
 
@@ -45,142 +47,135 @@ export function OnboardingView({
   useEffect(() => {
     try {
       const saved = localStorage.getItem(`repomind_onboard_${repo.id}`);
-      setCompleted(saved ? new Set(JSON.parse(saved) as string[]) : new Set());
+      if (!saved) {
+        setCompleted({});
+        return;
+      }
+      const arr = JSON.parse(saved) as string[];
+      setCompleted(Object.fromEntries(arr.map(id => [id, true])));
     } catch {
-      setCompleted(new Set());
+      setCompleted({});
     }
   }, [repo.id]);
 
   const toggleStep = (id: string) => {
-    const next = new Set(completed);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    setCompleted(next);
-    try {
-      localStorage.setItem(`repomind_onboard_${repo.id}`, JSON.stringify([...next]));
-    } catch {
-      // ignore storage quota
-    }
+    setCompleted(prev => {
+      const next = { ...prev, [id]: !prev[id] };
+      const keys = Object.keys(next).filter(k => next[k]);
+      try {
+        localStorage.setItem(`repomind_onboard_${repo.id}`, JSON.stringify(keys));
+      } catch {
+        // ignore storage quota
+      }
+      return next;
+    });
   };
 
-  const total = data?.steps.length || 0;
-  const doneCount = data ? data.steps.filter(s => completed.has(s.id)).length : 0;
-  const pct = total ? Math.round((doneCount / total) * 100) : 0;
+  const steps = data?.steps || [];
+  const doneCount = steps.filter(s => completed[s.id]).length;
+  const pct = steps.length ? (doneCount / steps.length) * 100 : 0;
 
   return (
-    <div className="space-y-5">
-      <Card>
-        <CardHeader
-          title={
-            <span className="flex items-center gap-2">
-              <Compass className="h-4 w-4 text-electric-400" />
-              Smart Developer Onboarding Navigator
-            </span>
-          }
-          subtitle={data?.summary || 'Generating repository-specific learning path...'}
-          right={
-            <div className="flex items-center gap-3">
-              {data && <ModeBadge mode={data.mode} />}
-              <span className="font-mono text-xs font-semibold text-electric-400">
-                {doneCount}/{total} completed ({pct}%)
-              </span>
-            </div>
-          }
-        />
-        <div className="px-5 py-4">
-          <div className="h-2 overflow-hidden rounded-full bg-slate-800">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-electric-400 transition-all duration-300"
-              style={{ width: `${pct}%` }}
-            />
+    <div className="anim-fade-up mx-auto max-w-4xl space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div className="mb-1 font-mono-code text-xs font-semibold text-[#DB2777]">
+            SMART DEVELOPER ONBOARDING
+          </div>
+          <h2 className="font-display text-2xl font-bold text-[#1F161B] sm:text-3xl">
+            Understand this repository, step by step.
+          </h2>
+          {data?.summary && <p className="mt-1 text-xs text-[#6B5460]">{data.summary}</p>}
+        </div>
+        <div className="flex items-center gap-3">
+          {data && <ModeBadge mode={data.mode} />}
+          <div className="font-mono-code text-sm font-semibold text-[#DB2777]">
+            {doneCount} / {steps.length} completed
           </div>
         </div>
-      </Card>
+      </div>
+
+      <div className="h-2.5 overflow-hidden rounded-full bg-[#FCE4EC]">
+        <div
+          className="h-full bg-gradient-to-r from-[#DB2777] to-[#7C3AED] transition-all duration-500"
+          style={{ width: `${pct}%` }}
+        />
+      </div>
 
       {loading ? (
-        <div className="space-y-3">
+        <div className="space-y-4">
           <Skeleton className="h-28 w-full" />
           <Skeleton className="h-28 w-full" />
           <Skeleton className="h-28 w-full" />
         </div>
       ) : (
-        <div className="space-y-3">
-          {data?.steps.map(step => {
-            const isDone = completed.has(step.id);
+        <div className="relative space-y-4 pl-6 before:absolute before:bottom-3 before:left-[11px] before:top-3 before:w-0.5 before:bg-[#DB2777]/25 before:content-['']">
+          {steps.map((step, idx) => {
+            const done = !!completed[step.id];
             return (
-              <Card
+              <div
                 key={step.id}
-                className={`p-5 transition ${isDone ? 'border-emerald-500/40 opacity-75' : 'hover:border-slate-700'}`}
+                className={`relative rounded-2xl border p-5 transition-all ${
+                  done ? 'border-[#059669]/35 bg-[#ECFDF5]/60' : 'rm-card rm-card-hover'
+                }`}
               >
-                <div className="flex items-start gap-4">
-                  <button
-                    type="button"
-                    onClick={() => toggleStep(step.id)}
-                    aria-label={`Mark step ${step.order} complete`}
-                    className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border transition ${
-                      isDone
-                        ? 'border-emerald-400 bg-emerald-500 text-navy-950'
-                        : 'border-slate-600 bg-navy-950 text-transparent hover:border-electric-400'
-                    }`}
-                  >
-                    <Check className="h-4 w-4" />
-                  </button>
+                <button
+                  type="button"
+                  onClick={() => toggleStep(step.id)}
+                  aria-label={`Mark step ${step.order} complete`}
+                  className={`absolute -left-[23px] top-6 flex h-6 w-6 items-center justify-center rounded-full border-2 text-xs font-bold ${
+                    done
+                      ? 'border-[#059669] bg-[#059669] text-white'
+                      : 'border-[#DB2777] bg-[#FFFFFF] text-[#DB2777]'
+                  }`}
+                >
+                  {done ? <Check className="h-3.5 w-3.5" /> : idx + 1}
+                </button>
 
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-electric-400">
-                          Step {step.order}
-                        </span>
-                        <h4 className="text-sm font-bold text-slate-100">{step.title}</h4>
-                      </div>
-                      <span className="rounded-full border border-slate-700 bg-navy-950 px-2.5 py-0.5 font-mono text-[10px] uppercase text-slate-400">
-                        {step.category}
-                      </span>
-                    </div>
-
-                    <p className="mt-2 text-xs leading-relaxed text-slate-300">{step.explanation}</p>
-                    <p className="mt-1 font-mono text-[11px] text-slate-400">{step.reason}</p>
-
-                    {step.files.length > 0 && (
-                      <div className="mt-3 flex flex-wrap gap-1.5">
-                        {step.files.map(f => (
-                          <button
-                            key={f}
-                            type="button"
-                            onClick={() => onOpenFile(f)}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-navy-950 px-2.5 py-1 font-mono text-[11px] text-slate-200 hover:border-electric-400 hover:text-electric-300"
-                          >
-                            <FileCode2 className="h-3 w-3 text-electric-400" />
-                            {f}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {step.moduleId && (
-                        <button
-                          type="button"
-                          onClick={() => onInspectModule(step.moduleId!)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-electric-400"
-                        >
-                          <Boxes className="h-3.5 w-3.5 text-electric-400" />
-                          Inspect Module
-                        </button>
-                      )}
+                <div className="mb-2 flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <span className="font-mono-code text-xs text-[#7C3AED]">
+                      Step 0{step.order} · {step.category}
+                    </span>
+                    <h3 className="font-display text-base font-bold text-[#1F161B]">{step.title}</h3>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {step.moduleId && (
                       <button
                         type="button"
-                        onClick={() => onAskStep(step.suggestedQuestion)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-violet-500/40 bg-violet-500/15 px-3 py-1.5 text-xs font-medium text-violet-200 hover:bg-violet-500/25"
+                        onClick={() => onInspectModule(step.moduleId!)}
+                        className="rounded-lg bg-[#FDF0F4] px-3 py-1.5 text-xs font-semibold text-[#1F161B] hover:bg-[#FCE4EC]"
                       >
-                        <Sparkles className="h-3.5 w-3.5" />
-                        Ask AI about this step
+                        Open Module
                       </button>
-                    </div>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => onAskStep(step.suggestedQuestion)}
+                      className="rounded-lg border border-[#DB2777]/30 bg-[#FCE4EC] px-3 py-1.5 text-xs font-semibold text-[#DB2777] hover:bg-[#FBCFE8]"
+                    >
+                      Ask RepoMind AI
+                    </button>
                   </div>
                 </div>
-              </Card>
+
+                <p className="mb-1.5 text-sm text-[#6B5460]">{step.explanation}</p>
+                <p className="mb-3 font-mono-code text-[11px] text-[#6B5460]/80">{step.reason}</p>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {step.files.map(f => (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => onOpenFile(f)}
+                      className="inline-flex items-center gap-1 rounded border border-[#BE185D]/15 bg-[#FFF7F9] px-2 py-0.5 font-mono-code text-[11px] text-[#6B5460] hover:border-[#DB2777]/35 hover:text-[#DB2777]"
+                    >
+                      <FileCode className="h-3 w-3" />
+                      {f}
+                    </button>
+                  ))}
+                </div>
+              </div>
             );
           })}
         </div>
