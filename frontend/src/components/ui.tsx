@@ -1,85 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Info, Sparkles, Cpu } from 'lucide-react';
 import type { AIMode } from '../../../shared/types.ts';
-
-export function RepoMindLogo({ size = 28 }: { size?: number; animated?: boolean }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 36 36" fill="none" aria-hidden="true" className="shrink-0">
-      <rect x="2" y="2" width="32" height="32" rx="9" fill="#FCE4EC" stroke="#DB2777" strokeWidth="1.5" />
-      <rect x="8" y="9" width="9" height="7" rx="2" fill="#DB2777" />
-      <rect x="19" y="9" width="9" height="7" rx="2" fill="#FFFFFF" stroke="#7C3AED" strokeWidth="1.4" />
-      <rect x="8" y="20" width="20" height="7" rx="2" fill="#FFFFFF" stroke="#DB2777" strokeWidth="1.4" />
-      <path d="M12.5 16 V20 M23.5 16 V20" stroke="#7C3AED" strokeWidth="1.5" strokeLinecap="square" />
-    </svg>
-  );
-}
-
-export function MaskedLine({
-  children,
-  delay = 0,
-  className = '',
-}: {
-  children: React.ReactNode;
-  delay?: number;
-  className?: string;
-}) {
-  return (
-    <span className="inline-block overflow-hidden align-bottom">
-      <span className={`anim-mask-line ${className}`} style={{ animationDelay: `${delay}ms` }}>
-        {children}
-      </span>
-    </span>
-  );
-}
-
-export function MagneticButton({
-  children,
-  className = '',
-  reducedMotion = false,
-  isActivating = false,
-  onClick,
-  ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  reducedMotion?: boolean;
-  isActivating?: boolean;
-}) {
-  const btnRef = useRef<HTMLButtonElement>(null);
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
-  const [pressed, setPressed] = useState(false);
-
-  const handleMove = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (reducedMotion || !btnRef.current) return;
-    const rect = btnRef.current.getBoundingClientRect();
-    const dx = ((e.clientX - rect.left) / rect.width - 0.5) * 8;
-    const dy = ((e.clientY - rect.top) / rect.height - 0.5) * 6;
-    setOffset({
-      x: Math.max(-5, Math.min(5, dx)),
-      y: Math.max(-4, Math.min(4, dy)),
-    });
-  };
-
-  return (
-    <button
-      ref={btnRef}
-      onMouseMove={handleMove}
-      onMouseLeave={() => {
-        setOffset({ x: 0, y: 0 });
-        setPressed(false);
-      }}
-      onMouseDown={() => setPressed(true)}
-      onMouseUp={() => setPressed(false)}
-      onClick={onClick}
-      style={{
-        transform: `translate3d(${offset.x}px, ${offset.y}px, 0) scale(${pressed || isActivating ? 0.97 : 1})`,
-        transition: 'transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease',
-      }}
-      className={`btn-sheen ${isActivating ? 'btn-sheen-active bg-[#BE185D]' : ''} ${className}`}
-      {...props}
-    >
-      {children}
-    </button>
-  );
-}
 
 export function AnimatedCounter({
   value,
@@ -91,27 +12,30 @@ export function AnimatedCounter({
   reducedMotion?: boolean;
 }) {
   const numeric = typeof value === 'number' ? value : parseFloat(value);
-  const isNum = !Number.isNaN(numeric) && typeof value === 'number';
-  const [display, setDisplay] = useState<number | string>(isNum && !reducedMotion ? 0 : value);
+  const isNumber = !Number.isNaN(numeric) && typeof value === 'number';
+  const [display, setDisplay] = useState<number | string>(isNumber ? 0 : value);
 
   useEffect(() => {
-    if (!isNum || reducedMotion) {
+    if (!isNumber) {
       setDisplay(value);
       return;
     }
+    if (reducedMotion) {
+      setDisplay(numeric);
+      return;
+    }
+    let frame = 0;
     const start = performance.now();
-    const duration = 680;
-    let raf = 0;
+    const duration = 640;
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
-      const cur = numeric % 1 !== 0 ? Number((numeric * eased).toFixed(1)) : Math.round(numeric * eased);
-      setDisplay(cur);
-      if (t < 1) raf = requestAnimationFrame(tick);
+      setDisplay(Math.round(numeric * eased));
+      if (t < 1) frame = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [value, isNum, numeric, reducedMotion]);
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value, isNumber, numeric, reducedMotion]);
 
   return (
     <span>
@@ -124,17 +48,11 @@ export function AnimatedCounter({
 export function Card({
   children,
   className = '',
-  hover = false,
 }: {
   children: React.ReactNode;
   className?: string;
-  hover?: boolean;
 }) {
-  return (
-    <div className={`rounded-2xl rm-card ${hover ? 'rm-card-elevate' : ''} ${className}`}>
-      {children}
-    </div>
-  );
+  return <div className={`rounded-2xl k-card ${className}`}>{children}</div>;
 }
 
 export function CardHeader({
@@ -147,10 +65,10 @@ export function CardHeader({
   right?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-2xl border-b border-[#BE185D]/12 bg-[#FDF0F4]/60 px-5 py-3.5">
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-2xl border-b border-[#141110]/12 bg-[#faf3e4]/60 px-5 py-3.5">
       <div>
-        <h3 className="font-display text-sm font-semibold text-[#1F161B]">{title}</h3>
-        {subtitle && <p className="mt-0.5 text-xs text-[#6B5460]">{subtitle}</p>}
+        <h3 className="font-k-display text-lg text-[#141110]">{title}</h3>
+        {subtitle && <p className="mt-0.5 text-xs text-[#141110]/65">{subtitle}</p>}
       </div>
       {right && <div className="flex items-center gap-2">{right}</div>}
     </div>
@@ -162,9 +80,9 @@ export function ModeBadge({ mode, model }: { mode: AIMode; model?: string }) {
     return (
       <span
         title={`Generated using Google Gemini (${model || 'configured model'})`}
-        className="inline-flex items-center gap-1.5 rounded-full border border-[#7C3AED]/30 bg-[#EDE9FE] px-2.5 py-0.5 font-mono-code text-[11px] font-medium text-[#7C3AED]"
+        className="inline-flex items-center gap-1.5 rounded-full border border-[#141110]/20 bg-[#ffd46e] px-2.5 py-0.5 font-mono-code text-[11px] font-semibold text-[#141110]"
       >
-        <Sparkles className="h-3 w-3" />
+        <Sparkles className="h-3 w-3 text-[#ef4a23]" />
         Gemini AI
       </span>
     );
@@ -172,7 +90,7 @@ export function ModeBadge({ mode, model }: { mode: AIMode; model?: string }) {
   return (
     <span
       title="Deterministic analysis & search from real Git data (Gemini API key unavailable or unused)"
-      className="inline-flex items-center gap-1.5 rounded-full border border-[#0284C7]/25 bg-[#E0F2FE] px-2.5 py-0.5 font-mono-code text-[11px] font-medium text-[#0284C7]"
+      className="inline-flex items-center gap-1.5 rounded-full border border-[#141110]/20 bg-[#8fc6e8]/45 px-2.5 py-0.5 font-mono-code text-[11px] font-semibold text-[#141110]"
     >
       <Cpu className="h-3 w-3" />
       Deterministic Search
@@ -181,7 +99,7 @@ export function ModeBadge({ mode, model }: { mode: AIMode; model?: string }) {
 }
 
 export function Skeleton({ className = 'h-6 w-full' }: { className?: string }) {
-  return <div className={`animate-pulse rounded-lg bg-[#FCE4EC]/70 ${className}`} />;
+  return <div className={`animate-pulse rounded-lg bg-[#141110]/10 ${className}`} />;
 }
 
 export function EmptyState({
@@ -196,12 +114,12 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#BE185D]/20 bg-[#FFF7F9] px-6 py-12 text-center">
-      <div className="mb-3 rounded-xl bg-[#FCE4EC] p-3 text-[#DB2777]">
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#141110]/25 bg-[#faf3e4] px-6 py-12 text-center">
+      <div className="mb-3 rounded-xl bg-[#ffd46e] p-3 text-[#141110]">
         {icon || <Info className="h-6 w-6" />}
       </div>
-      <h4 className="font-display text-sm font-semibold text-[#1F161B]">{title}</h4>
-      <p className="mt-1 max-w-md text-xs text-[#6B5460]">{description}</p>
+      <h4 className="font-k-display text-xl text-[#141110]">{title}</h4>
+      <p className="mt-1 max-w-md text-xs text-[#141110]/70">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -219,10 +137,10 @@ export function NoticeBanner({
   action?: React.ReactNode;
 }) {
   const styles = {
-    warning: 'border-[#D97706]/35 bg-[#FFFBEB] text-[#92400E]',
-    error: 'border-[#E11D48]/35 bg-[#FFF1F2] text-[#9F1239]',
-    info: 'border-[#0284C7]/30 bg-[#F0F9FF] text-[#075985]',
-    success: 'border-[#059669]/35 bg-[#ECFDF5] text-[#065F46]',
+    warning: 'border-[#141110]/25 bg-[#ffd46e]/45 text-[#141110]',
+    error: 'border-[#ef4a23] bg-[#fef2f2] text-[#7f1d1d]',
+    info: 'border-[#141110]/20 bg-[#8fc6e8]/30 text-[#141110]',
+    success: 'border-[#141110]/20 bg-[#b9c48a]/40 text-[#141110]',
   }[tone];
 
   const Icon = tone === 'success' ? CheckCircle2 : tone === 'info' ? Info : AlertTriangle;
@@ -230,7 +148,7 @@ export function NoticeBanner({
   return (
     <div className={`flex flex-wrap items-start justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${styles}`}>
       <div className="flex items-start gap-2.5">
-        <Icon className="mt-0.5 h-4 w-4 shrink-0" />
+        <Icon className="mt-0.5 h-4 w-4 shrink-0 text-[#ef4a23]" />
         <div>
           <div className="font-semibold">{title}</div>
           <div className="mt-0.5 opacity-90">{message}</div>
@@ -244,15 +162,15 @@ export function NoticeBanner({
 export function DiffBlock({ diff }: { diff: string }) {
   const lines = (diff || '').split('\n');
   return (
-    <pre className="overflow-x-auto bg-[#1F161B] p-3 font-mono-code text-[11px] leading-relaxed text-[#FFF7F9]">
+    <pre className="overflow-x-auto bg-[#141110] p-3 font-mono-code text-[11px] leading-relaxed text-[#faf3e4]">
       {lines.map((line, li) => (
         <div
           key={li}
           className={
             line.startsWith('+') && !line.startsWith('+++')
-              ? 'bg-[#059669]/20 px-1 text-[#A7F3D0]'
+              ? 'bg-[#b9c48a]/25 px-1 text-[#d9f99d]'
               : line.startsWith('-') && !line.startsWith('---')
-                ? 'bg-[#E11D48]/25 px-1 text-[#FECDD3]'
+                ? 'bg-[#ef4a23]/25 px-1 text-[#fecaca]'
                 : 'px-1'
           }
         >

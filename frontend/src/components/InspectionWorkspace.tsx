@@ -5,10 +5,10 @@ import type { AnalysisJobStatus } from '../../../shared/types.ts';
 export type StageState = 'waiting' | 'processing' | 'completed' | 'failed';
 
 const INSPECTION_STAGE_DEFS = [
-  { id: 'connect', label: 'Connecting to GitHub repository', detail: 'Validating public URL and repository limits' },
-  { id: 'history', label: 'Parsing Git commit history & branches', detail: 'Extracting parent-child DAG and merge commits' },
-  { id: 'deps', label: 'Mapping module & import dependencies', detail: 'Analyzing package boundaries and folder structure' },
-  { id: 'insights', label: 'Preparing repository intelligence', detail: 'Indexing files, hotspots, and onboarding order' },
+  { id: 'connect', label: 'Connecting to GitHub repository', detail: 'Validating public URL and size limits' },
+  { id: 'history', label: 'Parsing Git commit history and branches', detail: 'Extracting parent-child DAG and merge commits' },
+  { id: 'deps', label: 'Mapping module and import dependencies', detail: 'Reading package boundaries and folder layout' },
+  { id: 'insights', label: 'Preparing repository summary', detail: 'Indexing files, hotspots, and reading order' },
 ];
 
 export function deriveStageStatuses(job: AnalysisJobStatus | null): StageState[] {
@@ -37,78 +37,76 @@ export function InspectionWorkspace({
   onRetry: () => void;
   onCancelToLanding: () => void;
 }) {
-  const stageStatuses = deriveStageStatuses(error ? { ...(job || { jobId: '', repoUrl, stage: 'Failed', progress: 0, status: 'failed' }), status: 'failed' } : job);
+  const stageStatuses = deriveStageStatuses(
+    error
+      ? { ...(job || { jobId: '', repoUrl, stage: 'Failed', progress: 0, status: 'failed' }), status: 'failed' }
+      : job
+  );
   const completedCount = stageStatuses.filter(s => s === 'completed').length;
   const hasFailed = stageStatuses.includes('failed');
 
   return (
-    <div className="anim-clip-panel mx-auto max-w-5xl space-y-5">
-      {/* Top Rectangular Repository Status Header */}
-      <div className="rounded-2xl border border-[#BE185D]/18 bg-[#FFFFFF] p-6 shadow-[0_14px_38px_-14px_rgba(190,24,93,0.14)]">
+    <div className="mx-auto max-w-5xl space-y-5">
+      <div className="rounded-2xl border border-[#141110]/15 bg-[#ffffff] p-6 shadow-sm">
         <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <div className="mb-1 inline-flex items-center gap-2 font-mono-code text-[11px] uppercase tracking-wider text-[#DB2777]">
-              <span className="h-2 w-2 rounded-[2px] bg-[#DB2777]" />
-              Live Repository Inspection
+            <div className="mb-1 inline-flex items-center gap-2 font-mono-code text-[11px] uppercase tracking-wider text-[#ef4a23]">
+              <span className="h-2 w-2 rounded-[2px] bg-[#ef4a23]" />
+              Live Repository Inspection Pipeline
             </div>
-            <h1 className="truncate font-display text-2xl font-bold text-[#1F161B] sm:text-3xl">
+            <h1 className="truncate font-k-display text-3xl text-[#141110] sm:text-4xl">
               {repoUrl.replace('https://github.com/', '')}
             </h1>
             {job?.stage && !hasFailed && (
-              <p className="mt-1 font-mono-code text-xs text-[#6B5460]">{job.stage}</p>
+              <p className="mt-1 font-mono-code text-xs text-[#141110]/70">{job.stage}</p>
             )}
           </div>
 
           <span
             className={`rounded-lg border px-3 py-1 font-mono-code text-xs font-semibold ${
               hasFailed
-                ? 'border-[#E11D48]/30 bg-[#FFF1F2] text-[#E11D48]'
+                ? 'border-[#ef4444]/40 bg-[#fee2e2] text-[#b91c1c]'
                 : completedCount === INSPECTION_STAGE_DEFS.length
-                  ? 'border-[#059669]/30 bg-[#ECFDF5] text-[#059669]'
-                  : 'border-[#DB2777]/25 bg-[#FCE4EC] text-[#DB2777]'
+                  ? 'border-[#141110]/20 bg-[#b9c48a]/40 text-[#141110]'
+                  : 'border-[#141110]/20 bg-[#ffd46e] text-[#141110]'
             }`}
           >
             {hasFailed ? 'Failed' : job ? `${job.progress}%` : 'Processing'}
           </span>
         </div>
 
-        <div className="relative h-2 w-full overflow-hidden rounded-full bg-[#FCE4EC]">
+        <div className="relative h-2.5 w-full overflow-hidden rounded-full border border-[#141110]/10 bg-[#faf3e4]">
           {!hasFailed && (!job || job.progress < 15) ? (
-            <div
-              className="progress-indeterminate h-full rounded-full"
-              style={{ background: 'linear-gradient(90deg, #DB2777 0%, #7C3AED 100%)' }}
-            />
+            <div className="progress-indeterminate h-full rounded-full bg-[#ef4a23]" />
           ) : (
             <div
               className="h-full rounded-full transition-all duration-300 ease-out"
               style={{
                 width: `${hasFailed ? 100 : job?.progress || 100}%`,
-                background: hasFailed
-                  ? '#E11D48'
-                  : 'linear-gradient(90deg, #DB2777 0%, #7C3AED 100%)',
+                background: hasFailed ? '#b91c1c' : '#ef4a23',
               }}
             />
           )}
         </div>
 
         {error && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E11D48]/30 bg-[#FFF1F2] p-4">
-            <div className="text-xs text-[#9F1239]">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#ef4a23]/40 bg-[#fef2f2] p-4">
+            <div className="text-xs text-[#7f1d1d]">
               <div className="font-semibold">{error.title}</div>
-              <div className="mt-0.5 opacity-90">{error.message}</div>
+              <div className="mt-0.5">{error.message}</div>
             </div>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={onCancelToLanding}
-                className="rounded-lg border border-[#BE185D]/20 bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#1F161B]"
+                className="rounded-lg border border-[#141110]/20 bg-[#ffffff] px-3 py-1.5 text-xs font-semibold text-[#141110]"
               >
                 Back to Landing
               </button>
               <button
                 type="button"
                 onClick={onRetry}
-                className="rounded-lg bg-[#DB2777] px-3 py-1.5 text-xs font-semibold text-white"
+                className="rounded-lg bg-[#ef4a23] px-3 py-1.5 text-xs font-semibold text-white"
               >
                 Retry
               </button>
@@ -117,14 +115,13 @@ export function InspectionWorkspace({
         )}
       </div>
 
-      {/* Two-Column Rectangular Inspection Body */}
       <div className="grid gap-5 lg:grid-cols-12">
-        <div className="space-y-3 rounded-2xl border border-[#BE185D]/14 bg-[#FFFFFF] p-5 lg:col-span-7">
-          <div className="flex items-center justify-between border-b border-[#BE185D]/10 pb-2">
-            <span className="font-mono-code text-xs font-semibold uppercase tracking-wider text-[#6B5460]">
+        <div className="space-y-3 rounded-2xl border border-[#141110]/12 bg-[#ffffff] p-5 lg:col-span-7">
+          <div className="flex items-center justify-between border-b border-[#141110]/10 pb-2">
+            <span className="font-mono-code text-xs font-semibold uppercase tracking-wider text-[#141110]/65">
               Inspection Stages
             </span>
-            <span className="font-mono-code text-[11px] text-[#6B5460]">
+            <span className="font-mono-code text-[11px] text-[#141110]/65">
               {completedCount} / {INSPECTION_STAGE_DEFS.length} stages
             </span>
           </div>
@@ -137,24 +134,24 @@ export function InspectionWorkspace({
                   key={stage.id}
                   className={`flex items-center justify-between gap-3 rounded-xl border p-3.5 transition-all ${
                     status === 'processing'
-                      ? 'border-[#DB2777]/35 bg-[#FDF0F4]'
+                      ? 'border-[#141110]/30 bg-[#ffd46e]/30'
                       : status === 'completed'
-                        ? 'border-[#059669]/25 bg-[#FFFFFF]'
+                        ? 'border-[#141110]/15 bg-[#ffffff]'
                         : status === 'failed'
-                          ? 'border-[#E11D48]/35 bg-[#FFF1F2]'
-                          : 'border-[#BE185D]/10 bg-[#FFF7F9]/55 opacity-70'
+                          ? 'border-[#ef4a23]/50 bg-[#fef2f2]'
+                          : 'border-[#141110]/10 bg-[#faf3e4]/60 opacity-70'
                   }`}
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <div
                       className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${
                         status === 'completed'
-                          ? 'border-[#059669] bg-[#059669] text-white'
+                          ? 'border-[#141110] bg-[#141110] text-[#ffd46e]'
                           : status === 'processing'
-                            ? 'border-[#DB2777] bg-[#FCE4EC] text-[#DB2777]'
+                            ? 'border-[#ef4a23] bg-[#ef4a23] text-white'
                             : status === 'failed'
-                              ? 'border-[#E11D48] bg-[#E11D48] text-white'
-                              : 'border-[#BE185D]/20 bg-[#FFFFFF] text-[#6B5460]'
+                              ? 'border-[#b91c1c] bg-[#b91c1c] text-white'
+                              : 'border-[#141110]/20 bg-[#ffffff] text-[#141110]/60'
                       }`}
                     >
                       {status === 'completed' ? (
@@ -166,20 +163,20 @@ export function InspectionWorkspace({
                       )}
                     </div>
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold text-[#1F161B]">{stage.label}</div>
-                      <div className="truncate text-xs text-[#6B5460]">{stage.detail}</div>
+                      <div className="truncate text-sm font-semibold text-[#141110]">{stage.label}</div>
+                      <div className="truncate text-xs text-[#141110]/65">{stage.detail}</div>
                     </div>
                   </div>
 
                   <span
                     className={`shrink-0 rounded-md px-2.5 py-0.5 font-mono-code text-[10px] font-semibold uppercase ${
                       status === 'completed'
-                        ? 'bg-[#ECFDF5] text-[#059669]'
+                        ? 'bg-[#b9c48a]/45 text-[#141110]'
                         : status === 'processing'
-                          ? 'bg-[#FCE4EC] text-[#DB2777]'
+                          ? 'bg-[#ef4a23] text-white'
                           : status === 'failed'
-                            ? 'bg-[#FFF1F2] text-[#E11D48]'
-                            : 'bg-[#FFF7F9] text-[#6B5460]'
+                            ? 'bg-[#fee2e2] text-[#b91c1c]'
+                            : 'bg-[#faf3e4] text-[#141110]/60'
                     }`}
                   >
                     {status}
@@ -190,10 +187,10 @@ export function InspectionWorkspace({
           </div>
         </div>
 
-        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#BE185D]/14 bg-[#FFFFFF] p-5 lg:col-span-5">
+        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#141110]/12 bg-[#ffffff] p-5 lg:col-span-5">
           <div className="space-y-3">
-            <div className="border-b border-[#BE185D]/10 pb-2">
-              <span className="font-mono-code text-xs font-semibold uppercase tracking-wider text-[#6B5460]">
+            <div className="border-b border-[#141110]/10 pb-2">
+              <span className="font-mono-code text-xs font-semibold uppercase tracking-wider text-[#141110]/65">
                 Live Pipeline Events
               </span>
             </div>
@@ -202,14 +199,14 @@ export function InspectionWorkspace({
               {activityRows.map((row, i) => (
                 <div
                   key={`${row.path}-${i}`}
-                  className="anim-fade-up flex items-center justify-between gap-2 rounded-lg border border-[#BE185D]/12 bg-[#FFF7F9] px-3 py-2 font-mono-code text-xs"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-[#141110]/10 bg-[#faf3e4] px-3 py-2 font-mono-code text-xs"
                 >
-                  <span className="truncate text-[#1F161B]">{row.path}</span>
-                  <span className="shrink-0 text-[10px] text-[#DB2777]">{row.tag}</span>
+                  <span className="truncate text-[#141110]">{row.path}</span>
+                  <span className="shrink-0 text-[10px] text-[#ef4a23]">{row.tag}</span>
                 </div>
               ))}
               {activityRows.length === 0 && (
-                <div className="py-4 font-mono-code text-xs text-[#6B5460]">
+                <div className="py-4 font-mono-code text-xs text-[#141110]/60">
                   Streaming repository updates...
                 </div>
               )}
