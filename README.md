@@ -195,26 +195,11 @@ To enable generated LLM explanations, configure a supported provider on the back
 
 ---
 
-## 10-Slide Presentation Outline
-
-1. **Title**: RepoMind — Evidence-First Repository Intelligence & Onboarding
-2. **The Problem**: New developers waste days deciphering unfamiliar Git histories, hidden coupling, and undocumented architecture.
-3. **Why Naive AI Fails**: Generic LLM wrappers hallucinate commits, file paths, and developer intent.
-4. **Our Solution**: Real Git + AST Static Analysis + Grounded RAG (Gemini + Deterministic Fallback).
-5. **System Architecture**: React/Vite/Tailwind UI → Express/TypeScript API → Safe Git CLI + TypeScript AST + Grounded AI.
-6. **Live Feature 1 — True Git DAG**: Multi-branch, multi-parent merge visualization, range summaries, and real diffs.
-7. **Live Feature 2 — Dependency & Impact Intelligence**: Language-aware import parsing + confirmed vs. potential blast radius.
-8. **Live Feature 3 — Grounded Chatbot & Onboarding**: Clickable citations, honest "insufficient evidence" responses, and zero-key fallback.
-9. **Security & Reliability**: Strict GitHub HTTPS validation, no shell execution, prompt-injection fencing, 50 MB / 10 branch / 100 commit safeguards.
-10. **Demo & Future Roadmap**: Live walkthrough results on `Book-Store-Project` and `upstash/jstack`.
-
----
-
 ## AI Chat Links and Submission Record
 
 Project-provided shared chat links:
 
 - [ChatGPT conversation](https://chatgpt.com/share/6b17bbca-a100-83e8-9970-4214f068463c)
-- [Gemini conversation](https://share.gemini.google/xQUc8j00b1v)
+- [Gemini conversation](https://share.gemini.google/nDaRfpXd354L)
 
 The RASathon submission requires the **complete AI usage record for every AI tool used**. These shared links are references; confirm they are accessible to evaluators and include full conversation exports or transcripts for any sessions/tools that are not fully represented by the links. Do not edit or fabricate chat history.
